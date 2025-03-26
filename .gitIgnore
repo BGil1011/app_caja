@@ -1,0 +1,11 @@
+conexion.php
+dialogs.php
+error-*.php
+phpinfo.php
+pretty-urls.php
+/img
+_pdo.php
+#/sweetalert2
+#/bootstrap-5.0.2-dist
+sqlite.php
+popup.php

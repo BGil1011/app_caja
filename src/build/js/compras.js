@@ -1,0 +1,662 @@
+
+document.addEventListener('DOMContentLoaded',()=>{
+    inicio();
+});
+const year = document.querySelector('#year');
+const month = document.querySelector('#month');
+const day = document.querySelector('#day');
+const add = document.querySelector('.add a');
+const prod = document.querySelector('.productos');
+const busqueda_sup = document.getElementById('suplidor');
+const opciones_sup = document.getElementById('opciones');
+const total_precios = document.getElementById('total');
+const select_imp = document.getElementById("select_tipo_impuesto");
+let imp_selected = false;
+let imp_ind = 0;
+const imp = document.getElementById('impuesto');
+const desc = document.getElementById('descuento');
+const total_comprado = document.getElementById('total_comprado');
+const globales ={
+    total: 0,
+    impuesto: 0,
+    descuento: 0,
+    suplidor: 0,
+    hasListener: 0,
+    total_cantidad: 0,
+    impuesto_unidad: 0,
+    descuento_unidad: 0,
+    conteo_prod:2
+}
+let compras = [];
+let suplidores = [];
+let productos = [];
+let sup_filtrado =[];
+let prod_filtrado =[];
+let compra_ent = [];
+let modal;
+async function inicio() {
+    Swal.showLoading();
+    modal = new Modal();
+    cancel();
+    const [suplidor,producto] = await Promise.all([
+        cargar(`suplidor`,'suplidores'),cargar(`producto/compra`,'productos')
+    ]);
+    suplidores = suplidor ;
+    productos = producto ; 
+    
+    
+    // setInterval(async ()=>{
+    //     productos = await cargar(`producto/compra`,'productos');
+    //     suplidores = await cargar(`suplidor`,'suplidores');
+    // },30000);
+    modal.cancelar.addEventListener('click',()=>cancel())
+    modal.span.addEventListener('click',()=>cancel());
+    add_fecha();
+    select_imp.addEventListener('change',e=>{
+        const ipg = document.getElementById('impuesto_global');
+        const desg = document.getElementById('descuento_global')
+        const ipi = document.querySelectorAll('.individual');
+        if(e.target.checked){
+            imp_selected = true;
+            ipg.style.display = 'none';
+            desg.style.display = 'none';
+            globales.impuesto = 0;
+            globales.descuento = 0;
+            ipi.forEach(ip=>{
+                ip.style.display = 'flex';
+                ip.parentElement.style.justifyContent = 'space-between'; 
+                //imp_ind += isNaN(parseFloat(ip.value))?0:parseFloat(ip.value);   
+            });
+            actualizar_precio((globales.total+imp_ind-globales.descuento))
+            return;
+        }
+        ipi.forEach(ip=>{
+            ip.parentElement.style.justifyContent = ''
+            ip.style.display = 'none';
+            //ip.lastElementChild.value = ''
+        });
+        globales.impuesto = isNaN(parseFloat(imp.value))? 0:parseFloat(imp.value);
+        globales.descuento = isNaN(parseFloat(desc.value))? 0:parseFloat(desc.value);
+        actualizar_precio((globales.total+globales.impuesto-globales.descuento))
+        imp_selected = false;
+        ipg.style.display = '';
+        desg.style.display = '';
+    });
+    add.addEventListener('click',()=>{
+        const producto_sig = document.createElement('div');
+        producto_sig.classList.add('producto_'+(globales.hasListener+1));
+        producto_sig.style.borderBottom = 'black 1px solid'
+        producto_sig.innerHTML = `        
+        <div style="display:flex; flex-direction:row;justify-content: space-between;">
+            <h2 class="conteo_prod"> ${(globales.conteo_prod)} </h2>
+            <button  class="btn-close" aria-label="Close eliminar" ></button> 
+        </div>
+        <label >Producto</label>
+        <div>
+            <input class="busqueda producto" type="text" placeholder="buscar">
+            <menu class="producto opciones" type="context"></menu>
+        </div>
+        </div>
+
+        <div>
+                <label >Fecha de expiracion</label>
+                <input class="fecha" type="date" >
+        </div>
+
+        <div class="config_imp" style="display: flex; flex-direction:row;">
+                <div>
+                    <label >Precio</label>
+                    <input type="number" class="precio"  min="0" placeholder="precio">
+                </div>
+                <div class="individual" style="flex-direction:row">
+                    <div>
+                        <label >Impuesto</label>
+                        <input type="number" class="impuesto"  min="0" placeholder="Impuesto" value="0">
+                    </div>
+                    <div>
+                        <label >Descuento</label>
+                        <input type="number" class="descuento"  min="0" placeholder="Descuento" value="0">
+                    </div>           
+                </div>
+        </div>
+        <div>
+                <label>Tipo de conteo</label>
+                <select class="conteo">
+                        <option value="0" selected disabled>Seleccionar</option>
+                        <option value="1">Unidades</option>
+                        <option value="2">Paquetes</option>
+                </select>
+        </div>`
+        prod.appendChild(producto_sig);
+        actualizar_events();
+        const offseetTop = add.offseetTop;
+            scroll({
+                top: offseetTop ,
+                behavior: 'smooth' 
+            });
+        globales.conteo_prod +=1;
+    });
+    busqueda_sup.addEventListener('keypress',(e)=>{
+        if(e.key === 'Enter'){
+            if (e.target.nextElementSibling.firstElementChild) {
+                const filtro = sup_filtrado.find(op=>op.nombre.toLowerCase() === opciones_sup.firstChild.textContent.toLowerCase()) 
+                busqueda_sup.value = filtro.nombre
+                globales.suplidor = parseInt(filtro.Id);
+                borrarOpciones(e.target.nextElementSibling);   
+            }
+        }
+    });
+    busqueda_sup.addEventListener('input',(e)=>{
+        borrarOpciones(e.target.nextElementSibling);
+        sup_filtrado = suplidores.filter(op => op.nombre.toLowerCase().includes(e.target.value.toLowerCase())); 
+        if (sup_filtrado.length > 1) {
+            for(let i = 0;i<sup_filtrado.length;i++){
+                const op= sup_filtrado[i];
+                const opcion = document.createElement('MENUITEM');
+                opcion.textContent = op.nombre
+                opciones_sup.appendChild(opcion);
+                opcion.addEventListener("click",(e)=>{ 
+                    busqueda_sup.value = e.target.textContent;
+                    globales.suplidor = op.Id;
+                    borrarOpciones(e.target.parentElement)
+                });
+            };
+            return; 
+        } 
+        globales.suplidor = sup_filtrado[0].Id
+    });
+
+    imp.addEventListener('change',e=>{
+        if(isNaN(parseFloat(e.target.value))) return;
+        globales.impuesto = parseFloat(e.target.value);
+        actualizar_precio((parseFloat(e.target.value) + globales.total - globales.descuento));
+    });
+    desc.addEventListener('change',e=>{
+        if(isNaN(parseFloat(e.target.value))) return;
+        globales.descuento = parseFloat(e.target.value);
+        actualizar_precio(( globales.total + globales.impuesto - parseFloat(e.target.value)));
+    });
+    //console.log(fecha.getDate());
+    
+    modal.btn_guardar.addEventListener('click', async ()=>{
+        const error = document.querySelector('.error');
+        if(!error){
+            Swal.showLoading();
+            compra_ent = compra_ent.filter(p=>p.producto > 0);
+            for (let i = 0; i < compra_ent.length; i++) {
+                globales.total_cantidad += compra_ent[i].cantidad;
+                
+            }            
+            if ((globales.impuesto/globales.total_cantidad)>0.00) {
+                globales.impuesto_unidad = parseFloat(globales.impuesto/globales.total_cantidad);   
+            }
+            if ((globales.descuento/globales.total_cantidad)>0.00) {
+                globales.descuento_unidad = parseFloat(globales.descuento/globales.total_cantidad);   
+            }
+            let alerta = '';
+            const {suplidor} = globales;
+            const fecha = fecha_hora();
+            for( let i = 0;i<compra_ent.length;i++ ) {
+                const el = compra_ent[i];
+                if(el.impuesto == 0 && el.descuento == 0){
+                    el.impuesto = parseFloat(globales.impuesto_unidad*parseFloat(el.cantidad)).toFixed(2);
+                    el.descuento = parseFloat(globales.descuento_unidad*parseFloat(el.cantidad)).toFixed(2);
+                }
+                el.precio_unidad = (parseFloat(el.precio/el.cantidad)+parseFloat(el.impuesto/el.cantidad)-parseFloat(el.descuento/el.cantidad)).toFixed(2);
+                const result = await agregar_compra(fecha,el);
+                if(result){                     
+                    el.suplidor = suplidores.find(s=>s.Id == suplidor).nombre;
+                    el.fecha = fecha
+                    el.precio = el.precio.toFixed(2);
+                    compras = [el,...compras];
+                    mostrar_compras();
+                }else{alerta+= `<h3 class="error">${el.descripcion} no se pudo agregar</h3>\n `;}
+
+            };
+            if(alerta.trim().length == 0) alerta = '<h3>productos agregados correctamente</h3>'; 
+            modal.modal.style.display = "none";
+            cancel();
+            Swal.fire({
+                title: 'Resultado',
+                html: alerta,
+                icon: 'info'
+            });
+        }
+    });
+    
+}
+
+function add_fecha(){
+    let bisiesto = false;    
+    cargar_compras(fecha_hora().split(' ')[0]);
+    for (let i = 1; i <= 12; i++) {
+        const mes = document.createElement('option');
+        mes.textContent = i;
+        mes.value = (i<10)? '0'+i: i;
+        month.appendChild(mes);
+        //month.firstElementChild.disabled = true;
+    }
+    let fecha = new Date();
+    for(let i= fecha.getFullYear();i>=1950;i--){
+        const y = document.createElement('option');
+        y.textContent = i;
+        y.value = i;
+        year.appendChild(y);
+        //year.firstElementChild.disabled = true;
+    }
+    year.onchange = (e) => {
+        Swal.showLoading();
+        limpiar_dias();
+        e.target.value == 0? cargar_compras(fecha_hora().split(' ')[0].substring(0,8)):cargar_compras(`${e.target.value}-`)
+        if(parseInt(e.target.value)%400 == 0 || (parseInt(e.target.value)%4 == 0 && parseInt(e.target.value)%100 != 0)){
+            bisiesto = true;
+            return;
+        }
+        bisiesto = false;
+    };
+    month.onchange = (e)=>{
+        Swal.showLoading();
+        if(e.target.value > 0 && year.value >0)cargar_compras(`${year.value}-${e.target.value}-`)
+        else if (year.value >0)cargar_compras(`${year.value}-`);
+        else if (e.target.value >0) cargar_compras(`-${e.target.value}-`);
+        else cargar_compras(fecha_hora().split(' ')[0].substring(0,8))
+        limpiar_dias();
+        switch (e.target.value) {
+            case '01':
+            case '03':
+            case '05':
+            case '07':
+            case '08':
+            case '10':
+            case '12':
+                for (let i = parseInt(day.lastElementChild.value)+1; i <= 31; i++) {
+                    const dia = document.createElement('option');
+                    dia.textContent =  i;
+                    dia.value =  (i>9)?i:'0'+i;
+                    day.appendChild(dia);
+                }
+                break;
+            case '02':
+                const febrero = bisiesto? 29:28;           
+                for (let i = parseInt(day.lastElementChild.value)+1; i <= febrero; i++) {
+                    const dia = document.createElement('option');
+                    dia.textContent =  i;
+                    dia.value =  (i>9)?i:'0'+i;
+                    day.appendChild(dia);
+                }
+                break;
+        
+            default:
+                for (let i = parseInt(day.lastElementChild.value)+1; i <= 30; i++) {
+                    const dia = document.createElement('option');
+                    dia.textContent =  i;
+                    dia.value =  (i>9)?i:'0'+i;
+                    day.appendChild(dia);
+                }
+                break;
+        }
+        actualizar_dias();
+    }
+}
+function limpiar_dias(){
+    while (day.children.length>1) {
+        day.lastChild.remove();
+    }
+}
+function actualizar_dias() {
+    day.onchange = (e)=>{
+        Swal.showLoading();
+        if(e.target.value > 0 && month.value >0 && year.value > 0) cargar_compras(`${year.value}-${month.value}-${e.target.value}`);
+        else if (month.value >0 && year.value > 0)cargar_compras(`${year.value}-${month.value}-`);
+        else if(year.value > 0) cargar_compras(`${year.value}-`);
+        else if(e.target.value > 0 && month.value >0) cargar_compras(`-${month.value}-${e.target.value}`);
+        else cargar_compras(fecha_hora().split(' ')[0].substring(0,8))
+    }
+}
+
+function mostrar_compras(){
+    let total = 0;
+    const tbody = document.querySelector('#tbody');
+    while(tbody.firstElementChild){
+        tbody.firstElementChild.remove();
+    }
+    for(let i=0;i<compras.length;i++){
+        const comp=compras[i];
+        const tr = document.createElement('tr');
+        const producto = document.createElement('td');
+        const suplidor = document.createElement('td');
+        const cantidad = document.createElement('td');
+        const fecha_in = document.createElement('td');
+        const fecha_exp = document.createElement('td');
+        const precio = document.createElement('td');
+        const precio_unidad = document.createElement('td');
+        const impuesto = document.createElement('td');
+        const descuento = document.createElement('td');
+        producto.textContent = comp.descripcion;
+        suplidor.textContent = comp.nombre;
+        fecha_in.textContent = comp.fecha;
+        fecha_exp.textContent = comp.expira?? '-';
+        precio.textContent = (parseFloat(comp.precio) + (comp.impuesto? parseFloat(comp.impuesto) :0)).toFixed(2);
+        precio_unidad.textContent = (parseFloat(precio.textContent)/comp.cantidad).toFixed(2);
+        impuesto.textContent = comp.impuesto?? '-';
+        cantidad.textContent = comp.cantidad;
+        descuento.textContent = comp.descuento;
+        total += parseFloat(comp.precio)+parseFloat(comp.impuesto?comp.impuesto:0);
+        tr.appendChild(producto);
+        tr.appendChild(suplidor);
+        tr.appendChild(cantidad);
+        tr.appendChild(fecha_in);
+        tr.appendChild(fecha_exp);
+        tr.appendChild(precio);
+        tr.appendChild(precio_unidad);
+        tr.appendChild(impuesto);
+        tr.appendChild(descuento);
+        tbody.appendChild(tr);
+    };
+    total_comprado.textContent = formato_precio(total.toFixed(2));
+}
+
+function cancel(){
+    imp_selected = false;
+    select_imp.checked = imp_selected;
+    busqueda_sup.value = '';
+    globales.suplidor = 0;
+    globales.total = 0;
+    globales.impuesto = 0;
+    globales.total_cantidad = 0;
+    globales.descuento = 0;
+    globales.impuesto_unidad = 0;
+    globales.descuento_unidad = 0;
+    document.getElementById('impuesto_global').style.display = '';
+    document.getElementById('descuento_global').style.display = '';
+    compra_ent = [];
+    imp.value = 0;
+    desc.value = 0;
+    total_precios.textContent = '$0';
+    while(parseInt(prod.children.length) > 1){
+        prod.lastElementChild.remove();
+    }
+    document.querySelector('.precio').value = '';
+    document.querySelector('.busqueda.producto').value = '';
+    document.querySelector('.fecha').value = '';
+    document.querySelector('.impuesto').value ='';
+    document.querySelector('.descuento').value ='';
+    globales.hasListener = 0;
+    globales.conteo_prod = 2;
+    change(document.querySelector(`.producto_${globales.hasListener+1} .conteo`),0)
+    document.querySelector(`.producto_${globales.hasListener+1} .conteo`).value = 0;
+    document.querySelector(`.producto_${globales.hasListener+1} .impuesto`).value = '';
+    actualizar_events();
+}
+
+function actualizar_events(){
+    
+    const i = globales.hasListener;
+    const conteo = document.querySelector(`.producto_${i+1} .conteo`);
+    const busqueda_prod = document.querySelector(`.producto_${i+1} .busqueda.producto`);
+    const precios = document.querySelector(`.producto_${i+1} .precio`);
+    const fecha = document.querySelector(`.producto_${i+1} .fecha`);
+    const eliminar = document.querySelector(`.producto_${i+1} .eliminar`);
+    const impuesto = document.querySelector(`.producto_${i+1} .impuesto`);
+    const descuento = document.querySelector(`.producto_${i+1} .descuento`);
+    const individual = document.querySelector(`.producto_${i+1} .individual`);
+    if(busqueda_prod){
+        busqueda_prod.focus();
+        const new_prod = {
+            producto: 0,
+            descripcion: '',
+            cantidad: 0,
+            fecha: null,
+            fecha_exp: null,
+            lote: null,
+            precio: 0,
+            precio_unidad: 0,
+            impuesto: 0,
+            descuento: 0
+        }
+        compra_ent.push(new_prod);
+        if(imp_selected){
+            individual.style.display = 'flex';
+        }else{
+            individual.style.display = 'none';
+        }
+        conteo.parentElement.parentElement.style.borderBottom = 'black 1px solid';
+        conteo.parentElement.parentElement.style.paddingBottom = '10px';
+        conteo.value = 0;
+        conteo.addEventListener('input', e=>{
+            change(e.target,e.target.value);
+            switch(e.target.parentElement.parentElement.lastElementChild.children.length){
+                case 1:
+                   document.querySelector(`.producto_${i+1} .cantidad1`).addEventListener('change',c1 =>{
+                        new_prod.cantidad = parseInt(c1.target.value);
+                  });
+                break;
+                case 2: 
+                    document.querySelector(`.producto_${i+1} .cantidad`).addEventListener('change',c =>{
+                        document.querySelector(`.producto_${i+1} .cantidad1`).addEventListener('change',c1=>{
+                            new_prod.cantidad = parseInt(c1.target.value)*parseInt(c.target.value);
+                        })
+                    });   
+                break;
+            }            
+        });
+        if(eliminar){
+            eliminar.addEventListener('click',e=>{
+                Swal.showLoading();
+                compra_ent[i].producto = 0;
+                globales.total -= compra_ent[i].precio;
+                e.target.parentElement.parentElement.remove();
+                actualizar_precio((globales.total+globales.impuesto-globales.descuento));
+                actualizar_conteo();
+            });
+        }
+        busqueda_prod.addEventListener('keypress',(e)=>{
+            if(e.key === 'Enter'){
+                if (e.target.nextElementSibling.firstElementChild) {
+                    const filtro = prod_filtrado.find(op=>op.descripcion.toString().toLowerCase() === e.target.nextElementSibling.firstChild.textContent.toLowerCase()) 
+                    busqueda_prod.value = filtro.descripcion;
+                    compra_ent[i].producto = parseInt(filtro.Id);
+                    compra_ent[i].descripcion = filtro.descripcion;
+                    borrarOpciones(e.target.nextElementSibling);   
+                }
+            }
+        });
+        busqueda_prod.addEventListener('input',(e)=>{
+            borrarOpciones(e.target.nextElementSibling);
+            prod_filtrado = productos.filter(op => op.descripcion.toLowerCase().includes(e.target.value.toLowerCase()) || op.codigo == e.target.value); 
+            if (e.target.value.length > 0) {
+                for(let j = 0;j<prod_filtrado.length;j++){
+                    const op = prod_filtrado[j];
+                    const opcion = document.createElement('MENUITEM');
+                    opcion.textContent = op.descripcion
+                    e.target.nextElementSibling.appendChild(opcion);
+                    opcion.addEventListener("click",(e)=>{ 
+                        busqueda_prod.value = e.target.textContent;
+                        compra_ent[i].producto = parseInt(op.Id);
+                        compra_ent[i].descripcion = op.descripcion;
+                        borrarOpciones(e.target.parentElement);
+                    });
+                };
+                return; 
+            }
+            borrarOpciones(e.target.nextElementSibling);
+        });
+        fecha.addEventListener('change',(e)=>{
+            new_prod.fecha_exp = e.target.value
+        });
+        precios.addEventListener('change',(e)=>{
+            if(!isNaN(e.target.value)){
+                if(compra_ent[i].precio > 0){
+                    globales.total -= compra_ent[i].precio 
+                }
+                compra_ent[i].precio  = parseFloat(e.target.value)
+                globales.total += compra_ent[i].precio;
+            }else{
+                globales.total -= compra_ent[i].precio;
+                compra_ent[i].precio = 0;
+            }
+            actualizar_precio((globales.total+(globales.impuesto>0?globales.impuesto: imp_ind) -globales.descuento));
+        });
+        impuesto.value = 0;
+        impuesto.addEventListener('change',(e)=>{
+            if(!isNaN(e.target.value)){
+                if(compra_ent[i].precio > 0){
+                    imp_ind -= compra_ent[i].impuesto 
+                }
+                compra_ent[i].impuesto = parseFloat(e.target.value)
+                imp_ind += compra_ent[i].impuesto;
+            }else{
+                imp_ind-= compra_ent[i].impuesto;
+                compra_ent[i].impuesto = 0;
+            }
+            actualizar_precio((globales.total+imp_ind));
+        });
+        descuento.value = 0;
+        descuento.addEventListener('change',(e)=>{
+            if(e.target.value !== ''){
+                if(compra_ent[i].precio > 0){
+                    imp_ind += compra_ent[i].descuento 
+                }
+                compra_ent[i].descuento = parseFloat(e.target.value)
+                imp_ind -= compra_ent[i].descuento;
+            }else{
+                imp_ind+= compra_ent[i].descuento
+            }
+            actualizar_precio((globales.total+imp_ind));
+        });
+        globales.hasListener++;
+    }
+}
+function actualizar_precio(numero){
+    total_precios.textContent  = formato_precio((numero).toFixed(2));
+}
+function actualizar_conteo(){
+    const conteo_prod = document.querySelectorAll('.conteo_prod'); 
+    globales.conteo_prod = 2;
+    for (let i = 0; i < conteo_prod.length; i++) {
+        conteo_prod[i].textContent = globales.conteo_prod;
+        globales.conteo_prod++;
+    }
+    Swal.fire({
+        title: 'Eliminado',
+        text: 'Se ha eliminado un producto de la lista de compras',
+        icon: 'info'
+    });
+}
+function change(element,e){
+    const opcion_exist = document.querySelector(`.${element.parentElement.parentElement.classList[0]} .tipo`);
+    const opcion = document.createElement('div');
+    opcion.classList.add('tipo');
+    if (opcion_exist) {
+        opcion_exist.remove();
+    }
+    switch(parseInt(e)){
+        case 1:
+            opcion.innerHTML = `<div><label >Unidades</label>
+            <input type="number" min="0" class="cantidad1"></div>`
+            if(opcion.classList.contains('flex')){
+                opcion.classList.remove('flex')
+            }
+            break;
+        case 2:
+            opcion.innerHTML = `<div><label >Paquetes</label>
+            <input type="number" min="0" class="cantidad"></div>
+            <div><label >Unidades</label>
+            <input type="number" min="0" class="cantidad1"></div>`
+            if(!opcion.classList.contains('flex')){
+                opcion.classList.add('flex')
+            }
+            break;
+        default:
+            opcion.innerHTML = '';
+        
+    }
+    element.parentElement.parentElement.appendChild(opcion);
+}
+
+async function cargar_compras(fecha){
+    compras = await cargar(`compra/${fecha}`,'compras')
+    mostrar_compras();
+    Swal.close();
+}
+
+function borrarOpciones(opciones){
+    //borra todos los elementos de la busqueda
+    while(opciones.firstChild){
+        opciones.firstChild.remove()
+    }
+}
+
+async function agregar_compra(fecha,obj){
+    try {
+        const compra = new FormData();
+        compra.append('producto',obj.producto);
+        compra.append('suplidor', globales.suplidor);
+        compra.append('cantidad',obj.cantidad);
+        compra.append('fecha',fecha);
+        compra.append('precio',obj.precio);
+        
+        const insert = await fetch(`http://${window.location.host}/database.php/compra`,{
+            method: 'POST',
+            body: compra
+        });
+        const resultado = await insert.json();
+        if(resultado.Id && obj.fecha_exp){
+            agregar_expiracion(resultado.Id,obj.fecha_exp);
+        }
+        if(resultado.Id && obj.impuesto>0){
+            agregar_impuesto(resultado.Id,obj.impuesto);
+        }
+        if(resultado.Id && obj.descuento>0){
+            agregar_descuento(resultado.Id,obj.descuento);
+        }
+        return resultado.resultado; 
+    } catch (error) {
+        return false;
+    }     
+}
+
+async function agregar_expiracion(compra_id,expiracion){
+    try {
+        const compra = new FormData();
+        compra.append('compra_id',compra_id);
+        compra.append('expira', expiracion);
+        
+        const insert = await fetch(`http://${window.location.host}/database.php/expiracion`,{
+            method: 'POST',
+            body: compra
+        }); 
+    } catch (error) {
+        return false;
+    }     
+}
+
+async function agregar_impuesto(compra_id,impuesto){
+    try {
+        const compra = new FormData();
+        compra.append('compra_id',compra_id);
+        compra.append('impuesto', impuesto);
+        
+        const insert = await fetch(`http://${window.location.host}/database.php/impuesto`,{
+            method: 'POST',
+            body: compra
+        });
+         
+    } catch (error) {
+        return false;
+    }     
+}
+async function agregar_descuento(compra_id,descuento){
+    try {
+        const compra = new FormData();
+        compra.append('compra_id',compra_id);
+        compra.append('descuento', descuento);
+        
+        const insert = await fetch(`http://${window.location.host}/database.php/descuento_compra`,{
+            method: 'POST',
+            body: compra
+        });        
+    } catch (error) {
+        return false;
+    }     
+}
