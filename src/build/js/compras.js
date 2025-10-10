@@ -149,7 +149,7 @@ async function inicio() {
     busqueda_sup.addEventListener('input',(e)=>{
         borrarOpciones(e.target.nextElementSibling);
         sup_filtrado = suplidores.filter(op => op.nombre.toLowerCase().includes(e.target.value.toLowerCase())); 
-        if (sup_filtrado.length > 1) {
+        if (sup_filtrado.length >= 1) {
             for(let i = 0;i<sup_filtrado.length;i++){
                 const op= sup_filtrado[i];
                 const opcion = document.createElement('MENUITEM');
@@ -185,7 +185,6 @@ async function inicio() {
             compra_ent = compra_ent.filter(p=>p.producto > 0);
             for (let i = 0; i < compra_ent.length; i++) {
                 globales.total_cantidad += compra_ent[i].cantidad;
-                
             }            
             if ((globales.impuesto/globales.total_cantidad)>0.00) {
                 globales.impuesto_unidad = parseFloat(globales.impuesto/globales.total_cantidad);   
@@ -194,25 +193,13 @@ async function inicio() {
                 globales.descuento_unidad = parseFloat(globales.descuento/globales.total_cantidad);   
             }
             let alerta = '';
-            const {suplidor} = globales;
-            const fecha = fecha_hora();
-            for( let i = 0;i<compra_ent.length;i++ ) {
-                const el = compra_ent[i];
-                if(el.impuesto == 0 && el.descuento == 0){
-                    el.impuesto = parseFloat(globales.impuesto_unidad*parseFloat(el.cantidad)).toFixed(2);
-                    el.descuento = parseFloat(globales.descuento_unidad*parseFloat(el.cantidad)).toFixed(2);
-                }
-                el.precio_unidad = (parseFloat(el.precio/el.cantidad)+parseFloat(el.impuesto/el.cantidad)-parseFloat(el.descuento/el.cantidad)).toFixed(2);
-                const result = await agregar_compra(fecha,el);
-                if(result){                     
-                    el.suplidor = suplidores.find(s=>s.Id == suplidor).nombre;
-                    el.fecha = fecha
-                    el.precio = el.precio.toFixed(2);
-                    compras = [el,...compras];
-                    mostrar_compras();
-                }else{alerta+= `<h3 class="error">${el.descripcion} no se pudo agregar</h3>\n `;}
+            const fecha = fecha_hora();                
+            const result = await agregar_compra(fecha);
+            if(result){                     
+                compras = [compra_ent,...compras];
+                mostrar_compras();
+            }else{alerta+= `<h3 class="error"> no se pudo agregar</h3>\n `;}
 
-            };
             if(alerta.trim().length == 0) alerta = '<h3>productos agregados correctamente</h3>'; 
             modal.modal.style.display = "none";
             cancel();
@@ -388,7 +375,9 @@ function cancel(){
     document.querySelector(`.producto_${globales.hasListener+1} .impuesto`).value = '';
     actualizar_events();
 }
-
+/**
+ * Cada vez que se agregue un elemento a lista se le agregara su funcionamiento a los campos del nuevo elemento 
+ */
 function actualizar_events(){
     
     const i = globales.hasListener;
@@ -408,7 +397,6 @@ function actualizar_events(){
             cantidad: 0,
             fecha: null,
             fecha_exp: null,
-            lote: null,
             precio: 0,
             precio_unidad: 0,
             impuesto: 0,
@@ -491,11 +479,8 @@ function actualizar_events(){
                 }
                 compra_ent[i].precio  = parseFloat(e.target.value)
                 globales.total += compra_ent[i].precio;
-            }else{
-                globales.total -= compra_ent[i].precio;
-                compra_ent[i].precio = 0;
+                actualizar_precio((globales.total+(globales.impuesto>0?globales.impuesto: imp_ind) -globales.descuento));
             }
-            actualizar_precio((globales.total+(globales.impuesto>0?globales.impuesto: imp_ind) -globales.descuento));
         });
         impuesto.value = 0;
         impuesto.addEventListener('change',(e)=>{
@@ -532,10 +517,9 @@ function actualizar_precio(numero){
 }
 function actualizar_conteo(){
     const conteo_prod = document.querySelectorAll('.conteo_prod'); 
-    globales.conteo_prod = 2;
+    globales.conteo_prod = conteo_prod.length
     for (let i = 0; i < conteo_prod.length; i++) {
         conteo_prod[i].textContent = globales.conteo_prod;
-        globales.conteo_prod++;
     }
     Swal.fire({
         title: 'Eliminado',
@@ -543,6 +527,9 @@ function actualizar_conteo(){
         icon: 'info'
     });
 }
+/** 
+  * Cambia la forma en que la cantidad sera contada (unidades o paquetes)
+*/
 function change(element,e){
     const opcion_exist = document.querySelector(`.${element.parentElement.parentElement.classList[0]} .tipo`);
     const opcion = document.createElement('div');
@@ -587,30 +574,57 @@ function borrarOpciones(opciones){
     }
 }
 
-async function agregar_compra(fecha,obj){
+async function agregar_compra(fecha){
     try {
-        const compra = new FormData();
-        compra.append('producto',obj.producto);
-        compra.append('suplidor', globales.suplidor);
-        compra.append('cantidad',obj.cantidad);
-        compra.append('fecha',fecha);
-        compra.append('precio',obj.precio);
+        let adiccionales=[];
+
+        for(let i = 0;i<compra_ent.length;i++){
+            const el = compra_ent[i];
+            el.suplidor = globales.suplidor;
+            el.fecha = fecha;
+            if(el.impuesto == 0 && el.descuento == 0){
+                el.impuesto = parseFloat(globales.impuesto_unidad*parseFloat(el.cantidad)).toFixed(2);
+                el.descuento = parseFloat(globales.descuento_unidad*parseFloat(el.cantidad)).toFixed(2);
+            }
+            el.precio_unidad = (parseFloat(el.precio/el.cantidad)+parseFloat(el.impuesto/el.cantidad)-parseFloat(el.descuento/el.cantidad)).toFixed(2);  
+            adiccionales.push({
+                producto: el.producto,
+                fecha_exp: el.fecha_exp,
+                impuesto: el.impuesto,
+                descuento: el.descuento,
+                descripcion: el.descripcion,
+                precio_unidad: el.precio_unidad
+            });
+            delete el.fecha_exp;
+            delete el.impuesto;
+            delete el.descuento; 
+            delete el.descripcion;
+            delete el.precio_unidad;
+        }
+        
         
         const insert = await fetch(`http://${window.location.host}/database.php/compra`,{
             method: 'POST',
-            body: compra
+            headers: {
+                'Conten-Type':'application/json'
+            },
+            body: JSON.stringify(compra_ent)
         });
-        const resultado = await insert.json();
-        if(resultado.Id && obj.fecha_exp){
-            agregar_expiracion(resultado.Id,obj.fecha_exp);
-        }
-        if(resultado.Id && obj.impuesto>0){
-            agregar_impuesto(resultado.Id,obj.impuesto);
-        }
-        if(resultado.Id && obj.descuento>0){
-            agregar_descuento(resultado.Id,obj.descuento);
-        }
-        return resultado.resultado; 
+        const resultados = await insert.json();
+        for(let i = 0;i<adiccionales.length;i++){
+            compra_ent[i].suplidor = suplidores.find(s=>s.Id == globales.suplidor).nombre;
+            compra_ent[i] = [...compra_ent,adiccionales[i]]
+            if(resultados[i].Id && adiccionales[i].fecha_exp){
+                agregar_expiracion(resultados[i].Id,obj.fecha_exp);
+            }
+            if(resultados[i].Id && adiccionales[i].impuesto>0){
+                agregar_impuesto(resultados[i].Id,obj.impuesto);
+            }
+            if(resultados[i].Id && adiccionales[i].descuento>0){
+                agregar_descuento(resultados[i].Id,obj.descuento);
+            }
+        };
+        return true; 
     } catch (error) {
         return false;
     }     

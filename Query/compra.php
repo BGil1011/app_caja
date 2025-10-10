@@ -10,7 +10,13 @@ switch($method){
         }
         break;
     case 'POST':
-        echo json_encode(Compra::guardar($_POST));
+        $results = [];
+        $inserts = json_decode(file_get_contents('php://input'),true);
+
+        for($i = 0;$i<count($inserts);$i++){
+            $results[] = Compra::guardar($inserts[$i]);
+        }
+        echo json_encode($results);
         break;
     default:
     header('HTTP/1.1 405 Unsupported Method');
