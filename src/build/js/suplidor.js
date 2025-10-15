@@ -6,14 +6,14 @@ const input_Id = document.getElementById('Id')
 const input_nombre = document.getElementById('nombre');
 btn_guardar = document.getElementById('guardar');
 const input_rnc = document.getElementById('rnc');
-let lista = [];
+let suplidores = [];
 let filtro = []; 
 let modal;
 async function inicio(){
     Swal.showLoading();
     modal = new Modal();
-    lista = await cargar('suplidor','suplidores');
-    filtro = lista;
+    suplidores = await cargar('suplidor','suplidores');
+    filtro = suplidores;
     mostrar_suplidores();
     modal.btn.addEventListener('click',()=>{
         btn_guardar.textContent = 'Guardar';
@@ -67,9 +67,9 @@ function mostrar_suplidores(){
         editarBtn.classList.add('edit','btn','btn-warning');
         editarBtn.addEventListener('click',()=>{
             // Get the modal
-            const modal = document.getElementById("myModal");
+            modal = new Modal();
             btn_guardar.textContent = "Actualizar";
-            modal.style.display = "block";
+            modal.mostrar_modal();
             input_Id.value = op.Id;
             input_nombre.value = op.nombre;
             input_rnc.value = op.rnc;
@@ -107,11 +107,11 @@ async function guardar(obj) {
         const resultado = await consulta.json();
         if(resultado.Id){
             obj.Id = resultado.Id;
-            lista.unshift(obj);
+            suplidores.unshift(obj);
             Swal.fire({title:"Suplidor agregado",icon:'success'});
         }else{
-            const index = lista.findIndex(s=>s.Id == obj.Id);
-            lista[index] = obj;
+            const index = suplidores.findIndex(s=>s.Id == obj.Id);
+            suplidores[index] = obj;
             Swal.fire({title:"Suplidor actualizado",icon:'success'});
         }
         return true;    

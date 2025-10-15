@@ -42,9 +42,7 @@ async function inicio(){
             const result = await insertar(fecha);
             if( result.resultado == true && result.Id ){ 
                 lista_filtro = lista.filter(e=>(e.ultima_compra != null ||  e.ultima_venta != null) || parseFloat(e.cantidad_disponible) > 0 || e.comprado>0)
-                for(let i = 0;i<lista_filtro.length;i++){
-                    await insertar_inv(lista_filtro[i],result.Id);
-                }
+                await insertar_inv(result.Id);
                 dinero.value = '';
                 Swal.close();
                 Swal.fire({
@@ -199,19 +197,34 @@ async function insertar(fecha){
         console.log(error);
     }
 }
-async function insertar_inv(obj,Id){
-    const form = new FormData();
-    form.append('inventario_id',Id);
-    form.append('producto_id', obj.Id);
-    form.append('comprado',obj.comprado);
-    form.append('vendido',obj.cantidad_vendida);
-    form.append('disponible', obj.cantidad_disponible);
-    form.append('fiado', obj.fiado);
+async function insertar_inv(Id){
+    // const form = new FormData();
+    // form.append('inventario_id',Id);
+    // form.append('producto_id', obj.Id);
+    // form.append('comprado',obj.comprado);
+    // form.append('vendido',obj.cantidad_vendida);
+    // form.append('disponible', obj.cantidad_disponible);
+    // form.append('fiado', obj.fiado);
+    const newLista = [];
+    lista_filtro.forEach(producto => {
+        newLista.push({
+            inventario_id: Id,
+            producto_id:producto.Id,
+            comprado:producto.comprado,
+            vendido:producto.cantidad_vendida,
+            disponible:producto.cantidad_disponible, 
+            fiado:producto.fiado
+        });
+
+    });
     try {
         const url = `http://${window.location.host}/database.php/historial_inventario_prod`;
         const consulta = await fetch(url,{
+            headers: {
+                'Conten-Type':'application/json'
+            },
             method: 'POST',
-            body: form
+            body: JSON.stringify(newLista)
         });
         const resultado = await consulta.json()
         return resultado;

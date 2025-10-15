@@ -196,11 +196,11 @@ async function inicio() {
             const fecha = fecha_hora();                
             const result = await agregar_compra(fecha);
             if(result){                     
-                compras = [compra_ent,...compras];
+                compras = [...compra_ent,...compras];
+                alerta = '<h3>productos agregados correctamente</h3>'; 
                 mostrar_compras();
             }else{alerta+= `<h3 class="error"> no se pudo agregar</h3>\n `;}
 
-            if(alerta.trim().length == 0) alerta = '<h3>productos agregados correctamente</h3>'; 
             modal.modal.style.display = "none";
             cancel();
             Swal.fire({
@@ -589,7 +589,7 @@ async function agregar_compra(fecha){
             el.precio_unidad = (parseFloat(el.precio/el.cantidad)+parseFloat(el.impuesto/el.cantidad)-parseFloat(el.descuento/el.cantidad)).toFixed(2);  
             adiccionales.push({
                 producto: el.producto,
-                fecha_exp: el.fecha_exp,
+                expira: el.fecha_exp,
                 impuesto: el.impuesto,
                 descuento: el.descuento,
                 descripcion: el.descripcion,
@@ -612,20 +612,22 @@ async function agregar_compra(fecha){
         });
         const resultados = await insert.json();
         for(let i = 0;i<adiccionales.length;i++){
-            compra_ent[i].suplidor = suplidores.find(s=>s.Id == globales.suplidor).nombre;
-            compra_ent[i] = [...compra_ent,adiccionales[i]]
-            if(resultados[i].Id && adiccionales[i].fecha_exp){
-                agregar_expiracion(resultados[i].Id,obj.fecha_exp);
+            compra_ent[i].nombre = suplidores.filter(s=>s.Id == globales.suplidor)[0].nombre;
+            compra_ent[i] = {...compra_ent[i],...adiccionales[i]}
+            if(resultados[i].Id && adiccionales[i].expira){
+                agregar_expiracion(resultados[i].Id,adiccionales[i].expira);
             }
             if(resultados[i].Id && adiccionales[i].impuesto>0){
-                agregar_impuesto(resultados[i].Id,obj.impuesto);
+                agregar_impuesto(resultados[i].Id,adiccionales[i].impuesto);
             }
             if(resultados[i].Id && adiccionales[i].descuento>0){
-                agregar_descuento(resultados[i].Id,obj.descuento);
+                agregar_descuento(resultados[i].Id,adiccionales[i].descuento);
             }
         };
         return true; 
     } catch (error) {
+        console.log(error);
+        
         return false;
     }     
 }

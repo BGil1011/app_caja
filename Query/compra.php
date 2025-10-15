@@ -13,8 +13,8 @@ switch($method){
         $results = [];
         $inserts = json_decode(file_get_contents('php://input'),true);
 
-        for($i = 0;$i<count($inserts);$i++){
-            $results[] = Compra::guardar($inserts[$i]);
+        foreach($inserts as $compra){
+            $results[] = Compra::guardar($compra);
         }
         echo json_encode($results);
         break;

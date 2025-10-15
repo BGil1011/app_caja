@@ -15,7 +15,20 @@ const input_capital = document.getElementById('capital');
 const tbody = document.querySelector("#tbody");
 const desc =document.querySelector('.desc');
 let tipos = [];
-let lista = [];
+let productos = [
+    {
+        Id:Number,
+        codigo:String,
+        descripcion:String,
+        precio:Number,
+        precio_sugerido:Number,
+        tipoId:Number,
+        tipo:String,
+        precio_compra:Number,
+        condicion:Number,
+        descontar:Boolean
+    }
+];
 let filtro = [];
 let modal;
 async function inicio(){
@@ -24,8 +37,8 @@ async function inicio(){
         cargar("tipo_producto",'tipo producto'),cargar('producto',"productos")
     ]);
     tipos = tipo_producto; 
-    lista = producto; 
-    filtro = lista;
+    productos = producto; 
+    filtro = productos;
     mostrar_productos();
     modal = new Modal();
     input_cond.min = '2';
@@ -44,22 +57,21 @@ async function inicio(){
     document.getElementById("filtro").addEventListener('keypress',(e)=>{
         if(e.key === 'Enter'){
             console.log('entro');
-            lista_filtro = lista.filter(op=> op.descripcion.toLowerCase().includes(e.target.value.toLowerCase()) || op.codigo == e.target.value.toLowerCase())
-            if(e.target.value == "") lista_filtro = lista;
+            productos_filtro = productos.filter(op=> op.descripcion.toLowerCase().includes(e.target.value.toLowerCase()) || op.codigo == e.target.value.toLowerCase())
+            if(e.target.value == "") productos_filtro = productos;
             mostrar_productos();
             e.target.value = ''
         }
     });
     document.getElementById("filtro").addEventListener("input",(e)=>{
-        filtro = lista.filter(op=> op.descripcion.toLowerCase().includes(e.target.value.toLowerCase()) || op.codigo == e.target.value.toLowerCase())
-        if(e.target.value == "") filtro = lista;
+        filtro = productos.filter(op=> op.descripcion.toLowerCase().includes(e.target.value.toLowerCase()) || op.codigo == e.target.value.toLowerCase())
+        if(e.target.value == "") filtro = productos;
         mostrar_productos(); 
     });
-
     modal.btn_guardar.addEventListener("click",()=>{
         
-        lista.find(e=>e.codigo == input_codigo.value && e.Id != input_Id.value )? error(input_codigo,"Ya existe un registro con este codigo"):'';
-        lista.find(e=>e.descripcion.toLowerCase() == input_descripcion.value.toLowerCase() && e.Id != input_Id.value)? error(input_descripcion,"Ya existe un registro con esta descripcion"):"";
+        productos.find(e=>e.codigo == input_codigo.value &&  e.Id != input_Id.value )? error(input_codigo,"Ya existe un registro con este codigo"):'';
+        productos.find(e=>e.descripcion.toLowerCase() == input_descripcion.value.toLowerCase() && e.Id != input_Id.value)? error(input_descripcion,"Ya existe un registro con esta descripcion"):"";
         
         const errores = document.querySelector('p.error');
         if(errores){
@@ -103,7 +115,7 @@ function mostrar_tipos(){
                 select.appendChild(opcion);
             });
         }
-
+        
 }
 
 
@@ -222,19 +234,19 @@ async function guardar_producto(obj){
                 obj.Id = resultado.Id;
                 obj.tipoId = obj.tipo;
                 obj.tipo = tipos.find(t=>t.Id == obj.tipoId).descripcion
-                lista.unshift(obj);
-                filtro = lista;
+                productos.unshift(obj);
+                filtro = productos;
                 mostrar_productos()
             }else{
-                const i = lista.findIndex(e=>e.Id == obj.Id);
-                lista[i].codigo = obj.codigo
-                lista[i].descripcion = obj.descripcion
-                lista[i].tipo = obj.tipo
-                lista[i].precio = parseFloat( obj.precio).toFixed(2);
-                lista[i].descuento = obj.descuento;
-                filtro = lista;
+                const i = productos.findIndex(e=>e.Id == obj.Id);
+                productos[i].codigo = obj.codigo
+                productos[i].descripcion = obj.descripcion
+                productos[i].tipo = obj.tipo
+                productos[i].precio = parseFloat( obj.precio).toFixed(2);
+                productos[i].descuento = obj.descuento;
+                filtro = productos;
                 Swal.fire({title:"Producto Actualizado",icon:'success'});
-                actualizar_producto(lista[i]);
+                actualizar_producto(productos[i]);
             }
         }
     } catch (error) {

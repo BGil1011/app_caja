@@ -2,6 +2,9 @@
 
 include_once '../body/header.php';
 ?>
+<h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark"><?php echo $name?></span>
+    </h2>
 <input type="text" id="filtro" placeholder="Filtrar">
 <main class="principal">
     <div class="lista responsive" style="height: 36rem;">

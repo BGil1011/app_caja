@@ -4,7 +4,7 @@ foreach(glob(__DIR__.'/Includes/*.php') as $file) {
 }
  session_start();
     //$_SESSION['Id'] = 0;
-    $_SESSION['nombre'] = 'bryan';
+  //  $_SESSION['nombre'] = 'bryan';
   
 // header('Access-Control-Allow-Origin: *');
 // header("Referrer-Policy: no-referrer");

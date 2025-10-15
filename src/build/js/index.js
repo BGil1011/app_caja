@@ -77,7 +77,7 @@ async function inicio(){
     b_cliente.addEventListener('click',()=>{
         document.querySelector('.cliente').style.display = '';
         document.querySelector('.pago').style.display = 'none';
-        modal.modal.style.display = "block";
+        modal.mostrar_modal();
         const span = document.querySelector('.cliente .close');
         ident.focus();
         span.onclick = ()=> {
@@ -99,7 +99,7 @@ async function inicio(){
     modal.btn.addEventListener('click',()=>{
         document.querySelector('.cliente').style.display = 'none';
         document.querySelector('.pago').style.display = '';
-        modal.modal.style.display = "block";
+        modal.mostrar_modal();
         pago.focus();
     });
     // ident.addEventListener('input',function(){
@@ -136,12 +136,11 @@ async function inicio(){
             if(parseInt(pago.value) >= actual.total){
                 const fecha =fecha_hora();
                 const result = await guardar_venta(fecha);
-                if(result.resultado == true){
-                    for(let i = 0;i<actual.acumulado.length;i++){
-                        await guardar_venta_prod(actual.acumulado[i],result.Id);
-                   };
+                if(result.resultado == true){ 
+                    await guardar_venta_prod(result.Id);
+                   
                    if(actual.cliente != null){
-                        abonar_compra(result.Id)
+                        //abonar_compra(result.Id)
                    }
                    modal.modal.style.display = "none";
                    Swal.fire({
@@ -271,9 +270,9 @@ function addEvento(conteo){
      });
 
     actualTab.addEventListener('click',(e)=>{
-            document.querySelector(`#cuenta${actual.numero}-tab`).classList.remove('active');
+            document.querySelector(`#cuenta${actual.numero}-tab`).classList.remove('active', 'bg-secondary');
             actual = cuentas.find(c => c.numero === parseInt(e.target.getAttribute('data-bs-target').replace('#cuenta','')));
-            document.querySelector(`#cuenta${actual.numero}-tab`).classList.add('active');
+            document.querySelector(`#cuenta${actual.numero}-tab`).classList.add('active','bg-secondary');
             modal =  new Modal(`#cuenta${actual.numero}`);
             pago.value = '';
             actualizar();
@@ -315,7 +314,7 @@ function addEvento(conteo){
                         link.parentElement.parentElement.remove();
                         tab.remove();
                         const tabPanel = document.getElementById(`cuenta${actual.numero}-tab`);
-                        tabPanel.classList.add('active');
+                        tabPanel.classList.add('active','bg-secondary');
                         tabPanel.setAttribute('aria-selected','true');
                         document.getElementById(`cuenta${actual.numero}`).classList.add('active');
                         actualizar()
@@ -360,10 +359,8 @@ function addEvento(conteo){
         const fecha =fecha_hora();
         const resultado = await guardar_venta(fecha);
         if(resultado.resultado){
-            for( let i = 0;i<actual.acumulado.length;i++ ){
-                await guardar_venta_prod(actual.acumulado[i],resultado.Id);
-                await abonar_deuda(actual.acumulado[i],resultado.Id);
-            };
+            await guardar_venta_prod(resultado.Id);
+            await abonar_deuda(resultado.Id);
             Swal.fire("Registrado Correctamente", "", "success");
             ident.value = '';
             actual.cliente.deuda = parseFloat(actual.cliente.deuda)+actual.total;
@@ -715,18 +712,32 @@ async function guardar_venta(fecha){
     }
 }
 
-async function guardar_venta_prod(obj, ventaId){
+async function guardar_venta_prod(ventaId){
     try {
-        let formData = new FormData();
-        formData.append("cantidad", obj.cantidad)
-        formData.append("producto_id", obj.Id)
-        formData.append("total",obj.total)
-        formData.append("capital", obj.capital)
-        formData.append("venta_id", ventaId)
+        // let formData = new FormData();
+        // formData.append("cantidad", obj.cantidad)
+        // formData.append("producto_id", obj.Id)
+        // formData.append("total",obj.total)
+        // formData.append("capital", obj.capital)
+        // formData.append("venta_id", ventaId)
+        let newAcumulado = [];
+        actual.acumulado.forEach(info=>{
+            newAcumulado.push( {
+                producto_id:info.Id,
+                venta_id: ventaId,
+                cantidad: info.cantidad,
+                total: info.total,
+                capital: info.capital 
+                }
+            );
+        });
 
         const insert = await fetch(`http://${window.location.host}/database.php/venta_producto`, {
+            headers: {
+                'Conten-Type':'application/json'
+            },
             method: "POST",
-            body: formData
+            body: JSON.stringify(newAcumulado)
         });
         const resultado  = await insert.json();
         if(resultado.resultado){
@@ -785,16 +796,28 @@ async function find_cliente(cliente) {
     }
 }
 
-async function abonar_deuda(obj,ventaId) {
+async function abonar_deuda(ventaId) {
     try {
-        let formData = new FormData();
-        formData.append("cliente_id", actual.cliente.Id)
-        formData.append("producto_id", obj.Id)
-        formData.append("venta",ventaId)
+        let newAcumulado = [];
+        actual.acumulado.forEach(info=>{
+            newAcumulado.push({
+                cliente_id:  actual.cliente.Id,
+                producto_id: info.Id,
+                venta_id: ventaId
+                }
+            );
+        });
+        // let formData = new FormData();
+        // formData.append("cliente_id", actual.cliente.Id)
+        // formData.append("producto_id", obj.Id)
+        // formData.append("venta",ventaId)
 
         const insert = await fetch(`http://${window.location.host}/database.php/deuda`, {
+            headers: {
+                'Conten-Type':'application/json'
+            },
             method: "POST",
-            body: formData
+            body: JSON.stringify(newAcumulado)
         });
         const resultado = await insert.json();
         

@@ -1,33 +1,11 @@
+<?php
 
-<!doctype html>
-<html lang="en">
-    <head>
-        <title>Title</title>
-        <!-- Required meta tags -->
-        <meta charset="utf-8" />
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1, shrink-to-fit=no"
-        />
-        <!-- Bootstrap CSS v5.2.1 -->
-        <link
-            href="/bootstrap-5.0.2-dist/css/bootstrap.min.css"
-            rel="stylesheet"
-            
-        />
-        <link href="/style.css" rel="stylesheet"/>
-        <link rel="stylesheet" href="/sweetalert2/sweetalert2.min.css">
-        <script src="/sweetalert2/sweetalert2.min.js"></script>
+include_once '../body/header.php';
+?>
 
-    </head>
-
-    <body>
-    <div class="card text-start">
-        <div class="card-body">
-            <a class=" btn btn-primary" href="/src/admin/inventario.php"> < Atras</a>
-        </div>
-</div>
-
+<h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark"><?php echo $name?></span>
+    </h2>
 <main class="principal">
     <input type="text" id="filtro" placeholder="Filtrar">
     <div class="lista">

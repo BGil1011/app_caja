@@ -35,7 +35,7 @@ async function inicio() {
             }
             const result = await actualizar_deuda();
             if(result.resultado == true){
-                modal.modal.style.display = "none";
+                modal.cancelar.click();
                 
                 Swal.fire({
                     title:'Dinero abonado a:',
@@ -91,8 +91,9 @@ function mostrar_clientes(){
         if(parseFloat(cliente.deuda)<=0.00){
             abono.disabled = true;
         }
+        modal = new Modal();
         abono.addEventListener('click',function () {
-            modal.modal.style.display = "block";
+            modal.btn.click();
             client = clientes.find(c=>c.Id == this.value);
             document.querySelector('.nombre').textContent = cliente.nombre;
             document.querySelector('.ident').textContent = cliente.cedula.substring(1,cliente.cedula.length-1);

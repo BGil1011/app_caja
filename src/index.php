@@ -1,6 +1,8 @@
 <?php include_once '../src/body/header.php' ?>
 
-
+<h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark">Vender</span>
+    </h2>
 <main>
     
     
@@ -8,7 +10,7 @@
     <ul class="nav nav-tabs" id="myTab" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button
-                            class="nav-link active"
+                            class="nav-link active bg-secondary"
                             id="cuenta1-tab"
                             data-bs-toggle="tab"
                             data-bs-target="#cuenta1"

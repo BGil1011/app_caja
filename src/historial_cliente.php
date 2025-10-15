@@ -1,5 +1,7 @@
 <?php include_once '../src/body/header.php' ?>
-
+<h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark"><?php echo $name?></span>
+    </h2>
 <main>
     <a
         name=""
@@ -17,7 +19,7 @@
     </div>
     <div class="informacion" >
         <div class="lista" id="pagos" >
-            <table>
+            <table class="table table-striped">
                 <thead class="thead">
                     <tr>
                         <th>
@@ -37,7 +39,7 @@
             </table>
         </div>
         <div class="lista" id="deudas" >
-            <table>
+            <table class="table table-striped">
                 <thead class="thead">
                     <tr>
                         <th>

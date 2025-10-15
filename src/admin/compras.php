@@ -1,6 +1,9 @@
 <?php include_once '../body/header.php' ?>
 
 <main >
+        <h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark"><?php echo $name?></span>
+    </h2>
         <div class="lista responsive" style="height: 550px;">
         <table class="table table-striped">
         <thead>

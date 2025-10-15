@@ -6,7 +6,9 @@
     >
         < Atras
     </a>
-    
+    <h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark"><?php echo $name?></span>
+    </h2>    
     
 
     <form  method="post">

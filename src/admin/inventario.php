@@ -4,7 +4,12 @@ include_once '../body/header.php';
 ?>
 
 <main class="principal">
-    <input type="text" id="filtro" placeholder="Filtrar">
+    <div class="d-flex flex-row bd-highlight mb-3">
+        <input type="text" id="filtro" placeholder="Filtrar">
+    <h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark"><?php echo $name?></span>
+    </h2>
+    </div>
     <div class="lista">
         <table class="table table-striped">
             <thead class="thead">

@@ -9,7 +9,14 @@ const tabla = document.querySelector('#tbody');
 const totalv = document.getElementById('totalv');
 const totalg = document.getElementById('totalg');
 const totalc = document.getElementById('totalc');
-let ventas = [];
+let ventas = [
+    {
+        Id:Number,
+        total:Number,
+        capital:Number,
+        fecha:Date 
+    }
+];
 let t_ganancia = 0;
 let t_capital = 0;
 let t_venta = 0;
@@ -119,10 +126,9 @@ function mostrar_ventas(){
     while(tabla.firstElementChild){
         tabla.firstElementChild.remove();
     }
-    for(let i = 0;i<ventas.length;i++){
-        const ar=ventas[i];
-        t_venta += parseFloat(ar.total);
-        t_capital += parseFloat(ar.capital);
+    ventas.forEach( venta=>{
+        t_venta += parseFloat(venta.total);
+        t_capital += parseFloat(venta.capital);
         const tr = document.createElement('tr');
         const fecha = document.createElement('td');
         const capital = document.createElement('td');
@@ -131,12 +137,12 @@ function mostrar_ventas(){
         const td = document.createElement('td');
         const link_btn = document.createElement('a');
         link_btn.classList.add('btn','btn-info');
-        link_btn.href = '/src/admin/venta.php?venta='+ar.Id;
+        link_btn.href = `/src/admin/venta.php?venta=${venta.Id}&fecha=${venta.fecha}`;
         link_btn.textContent = 'Detalles';
-        fecha.textContent = ar.fecha;
-        capital.textContent = ar.capital.toFixed(2);
-        ganancia.textContent = (ar.total-ar.capital).toFixed(2);
-        total.textContent = ar.total.toFixed(2);
+        fecha.textContent = venta.fecha;
+        capital.textContent = venta.capital.toFixed(2);
+        ganancia.textContent = (venta.total-venta.capital).toFixed(2);
+        total.textContent = venta.total.toFixed(2);
         td.appendChild(link_btn);
         tr.appendChild(fecha);
         tr.appendChild(capital);
@@ -144,7 +150,7 @@ function mostrar_ventas(){
         tr.appendChild(total);
         tr.appendChild(td);
         tabla.appendChild(tr);
-    };
+    });
     t_ganancia = parseFloat(t_venta - t_capital);
     totalv.textContent = formato_precio(t_venta.toFixed(2));
     totalc.textContent = formato_precio(t_capital.toFixed(2));

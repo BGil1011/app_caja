@@ -2,9 +2,12 @@
 
 include_once '../body/header.php';
 ?>
+<h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
+        <span class="badge bg-dark"><?php echo $name?></span>
+    </h2>
 <main class="principal">
         <div class="lista responsive">
-        <table>
+        <table class="table table-striped">
         <thead>
         <tr>
                 <th>
@@ -32,7 +35,7 @@ include_once '../body/header.php';
         <aside class="botones">
                 
                 <div>
-                        <h2>Ventas del dia</h2>
+                        <h2>Ventas por fecha</h2>
                 </div>
                 <div>
                         <select id="year">

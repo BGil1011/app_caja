@@ -1,13 +1,13 @@
 'Use strict'
 //const { default: Swal } = require("sweetalert2");
 var inventario = false;
+const tr = document.querySelector('.table thead tr');
+tr.classList.add('sticky-top','bg-light');
 async function cargar(opcion,tabla){
   try {
     
       //obtiene los productos de la DB
       const consulta = await fetch(`http://${window.location.host}/database.php/${opcion}` );
-      //window.location = '/src/admin/index.php';
-      
       const resultado = await consulta.json();
       
       if(resultado != []) return resultado;
@@ -37,19 +37,24 @@ function fecha_hora() {
   }
   return `${fecha_in.year}-${(fecha_in.month>9)?fecha_in.month:'0'+fecha_in.month}-${(fecha_in.day>9)?fecha_in.day:'0'+fecha_in.day} ${(fecha_in.hour>9)?fecha_in.hour:'0'+fecha_in.hour}:${(fecha_in.minute>9)?fecha_in.minute:'0'+fecha_in.minute}:${(fecha_in.second>9)?fecha_in.second:'0'+fecha_in.second}`;
 }
+
 function Modal(button= '') {
   // Get the modal
   this.modal = document.getElementById("myModal");
   // Get the button that opens the modal
   const query = `${button} .agregar`;
   this.btn = document.querySelector(query);
+  this.mostrar_modal= () =>{
+    this.modal.style.display = "block";
+    tr.classList.remove('sticky-top');
+  }
   if(!this.btn){
     this.btn = document.getElementById('agregar');
   }
   if(this.btn){
-    this.btn.classList.add('btn', 'btn-success')
+    this.btn.classList.add('btn', 'btn-success');
     this.btn.onclick = ()=> {
-      this.modal.style.display = "block";
+      this.mostrar_modal();
     } 
   }
   this.btn_guardar = document.querySelector('#guardar');
@@ -63,10 +68,10 @@ function Modal(button= '') {
     // When the user clicks on <span> (x), close the modal
     this.span.onclick = ()=> {
       this.cancelar.click();
-      //this.modal.style.display = "none"
     }
     this.cancelar.onclick = ()=> {
-      this.modal.style.display = "none"
+      this.modal.style.display = "none";
+      tr.classList.add('sticky-top');
     }
     this.btn_guardar.onclick = ()=> {
       confirmar();

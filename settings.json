@@ -14,7 +14,7 @@
         "icon": "cash-register.svg",
         "default_size": [1500, 1000],
         "minimum_size": [640, 480],
-        "maximum_size": [0, 0],
+        "maximum_size": [],
         "disable_maximize_button": false,
         "center_on_screen": true,
         "start_maximized": true,
