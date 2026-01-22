@@ -1,4 +1,3 @@
-<?php include_once '../src/body/header.php' ?>
 <h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
         <span class="badge bg-dark"><?php echo $name?></span>
     </h2>
@@ -7,7 +6,7 @@
         name=""
         id=""
         class="btn btn-primary"
-        href="/src/clientes.php"
+        href="/user/clientes.php"
         role="button"
         > < Atras</a
     >
@@ -67,5 +66,3 @@
     </div>
 </main>
 <script src="/src/build/js/historial_cliente.js"></script>
-
-<?php include_once '../src/body/footer.php' ?>

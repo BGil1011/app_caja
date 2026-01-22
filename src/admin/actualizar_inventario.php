@@ -1,8 +1,3 @@
-<?php
-
-include_once '../body/header.php';
-?>
-
 <h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
         <span class="badge bg-dark"><?php echo $name?></span>
     </h2>
@@ -106,5 +101,3 @@ include_once '../body/header.php';
 
 
 <script src="/src/build/js/act_inventario.js"></script>
-<?php
-include_once '../body/footer.php';

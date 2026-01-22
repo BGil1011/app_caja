@@ -1,7 +1,4 @@
-<?php
 
-include_once '../body/header.php';
-?>
 <?php 
 enum Contacto:int {
     case Email = 0;
@@ -14,5 +11,3 @@ enum Contacto:int {
 <main class="principal">
     
 </main>
-<?php
-include_once '../body/footer.php';

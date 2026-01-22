@@ -1,8 +1,12 @@
 document.addEventListener("DOMContentLoaded",()=>{
     inicio()
 })
-let url_parametros = new URLSearchParams(window.location.search)
-const id = url_parametros.get('venta');
+
+
+const detalle_tbody = document.getElementById('detalle_tbody');
+const detalle_total = document.getElementById('detalle_totalv');
+const detalle_capital = document.getElementById('detalle_totalc');
+const detalle_ganancia = document.getElementById('detalle_totalg');
 let venta_productos = [
     {
         descripcion:String,
@@ -11,22 +15,16 @@ let venta_productos = [
         capital:Number
     }
 ];
-
-const tbody = document.getElementById('tbody');
-const total = document.getElementById('totalv');
-const capital = document.getElementById('totalc');
-const ganancia = document.getElementById('totalg');
 const info = {
     total:0,
     capital:0,
     ganancia:0
 }
-async function inicio(){
+async function mostrar_info(){
     venta_productos = await cargar(`venta_producto/${id}`, 'Venta Producto');
     info.capital = 0;
     info.ganancia = 0;
     info.total = 0;
-    console.table(venta_productos);
     venta_productos.forEach(venta => {
         const tr = document.createElement('tr');
         const descripcion = document.createElement('td');
@@ -36,20 +34,20 @@ async function inicio(){
         const ganancia = document.createElement('td');
         descripcion.textContent = venta.descripcion;
         cantidad.textContent = venta.cantidad;
-        total.textContent = venta.total;
-        capital.textContent = venta.capital;
+        total.textContent = parseFloat(venta.total).toFixed(2);
+        capital.textContent = parseFloat(venta.capital).toFixed(2);
         ganancia.textContent = parseFloat(venta.total-venta.capital).toFixed(2);
         tr.appendChild(descripcion);
         tr.appendChild(cantidad);
         tr.appendChild(total);
         tr.appendChild(capital);
         tr.appendChild(ganancia);
-        tbody.appendChild(tr);
-        info.capital+=venta.capital;
-        info.total+=venta.total
+        detalle_tbody.appendChild(tr);
+        info.capital+=parseFloat(venta.capital);
+        info.total+=parseFloat(venta.total);
         info.ganancia+= (venta.total-venta.capital);
     });
-    total.textContent = parseFloat(info.total).toFixed(2);
-    capital.textContent = parseFloat( info.capital).toFixed(2);
-    ganancia.textContent = parseFloat(info.ganancia).toFixed(2);
+    detalle_total.textContent = (info.total).toFixed(2);
+    detalle_capital.textContent = ( info.capital).toFixed(2);
+    detalle_ganancia.textContent = parseFloat(info.ganancia).toFixed(2);
 }

@@ -2,16 +2,15 @@
 //const { default: Swal } = require("sweetalert2");
 var inventario = false;
 const tr = document.querySelector('.table thead tr');
-tr.classList.add('sticky-top','bg-light');
+tr? tr.classList.add('sticky-top', 'bg-light'): null;
 async function cargar(opcion,tabla){
   try {
     
       //obtiene los productos de la DB
       const consulta = await fetch(`http://${window.location.host}/database.php/${opcion}` );
-      const resultado = await consulta.json();
+      const datos = await consulta.json();
       
-      if(resultado != []) return resultado;
-      
+      if(datos['resultado'] != []) return datos.resultado;
   } catch ( error) {
       Swal.fire({
         title:"Error",
@@ -57,25 +56,29 @@ function Modal(button= '') {
       this.mostrar_modal();
     } 
   }
-  this.btn_guardar = document.querySelector('#guardar');
-  this.btn_guardar.classList.add('btn' ,'btn-success')
-  // Get the <span> element that closes the modal
+    // Get the <span> element that closes the modal
   this.span = document.getElementsByClassName("close")[0];
   this.cancelar = document.getElementById("cancelar");
-  this.cancelar.classList.add('btn','btn-danger')
-  // When the user clicks on the button, open the modal
-  if(this.modal){
-    // When the user clicks on <span> (x), close the modal
-    this.span.onclick = ()=> {
-      this.cancelar.click();
+  this.btn_guardar = document.querySelector('#guardar');
+  if(this.btn_guardar){
+    this.btn_guardar.classList.add('btn' ,'btn-success')
+    this.btn_guardar.onclick = ()=> {
+      confirmar();
     }
+    this.cancelar.classList.add('btn','btn-danger')
     this.cancelar.onclick = ()=> {
       this.modal.style.display = "none";
       tr.classList.add('sticky-top');
     }
-    this.btn_guardar.onclick = ()=> {
-      confirmar();
+  }
+  // When the user clicks on the button, open the modal
+  if(this.modal){
+    // When the user clicks on <span> (x), close the modal
+    this.span.onclick = ()=> {
+      this.modal.style.display = "none";
+      tr.classList.add('sticky-top');
     }
+    
   }
 }
 

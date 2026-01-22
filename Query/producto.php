@@ -23,6 +23,10 @@ switch($method){
     
         break;
     case 'POST':
+        if($_SESSION['rol'] !== 'admin'){
+            header('HTTP/1.1 401');
+            return;
+        }
         echo json_encode(Producto::guardar($_POST));
     break;
     default:

@@ -1,5 +1,8 @@
 <?php
-        
+if($_SESSION['rol'] !== 'admin'){
+    header('HTTP/1.1 401');
+    return;
+}
 if(is_string($id)){
     switch($method){
         case 'GET':

@@ -7,7 +7,7 @@ class Inventario extends MasterClass{
         $conn = Database::getConnection();
         try{
             $stmt = $conn->query("SELECT * FROM  inventario_comp order by descripcion asc" );
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
         }catch(Exception $error){
             header('HTTP/1.1 500 Error with consult');
             die();

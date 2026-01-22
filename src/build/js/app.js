@@ -2,7 +2,7 @@
 //const { default: Swal } = require("sweetalert2");
 var inventario = false;
 const tr = document.querySelector('.table thead tr');
-tr.classList.add('sticky-top', 'bg-light');
+tr? tr.classList.add('sticky-top', 'bg-light'): null;
 async function cargar(opcion,tabla){
   try {
     

@@ -1,5 +1,3 @@
-<?php include_once './body/header.php' ?>
-
 <main>
     <a href="/src/clientes.php"
         class="btn btn-primary"
@@ -104,5 +102,3 @@
     }
 
 </script>
-
-<?php include_once './body/footer.php' ?>

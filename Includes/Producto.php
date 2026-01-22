@@ -31,6 +31,6 @@ class Producto extends MasterClass
         $conn = Database::getConnection();
         $query = "select * from producto_completo order by descripcion asc";
         $stmt = $conn->query($query);
-        return  $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return  ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
     }
 }

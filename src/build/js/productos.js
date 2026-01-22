@@ -147,10 +147,10 @@ function mostrar_productos() {
         editar_btn.classList.add('edit','btn','btn-warning');
         editar_btn.addEventListener("click",e=>{
             // Get the modal
-            const modal = document.getElementById("myModal");
+            //const modal = document.getElementById("myModal");
             mostrar_tipos();
             document.getElementById("guardar").textContent = "Actualizar";
-            modal.style.display = "block";
+            modal.btn.click();
             input_Id.value = op.Id;
             input_codigo.value = op.codigo;
             input_descripcion.value = op.descripcion;

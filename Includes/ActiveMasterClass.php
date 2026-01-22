@@ -1,8 +1,9 @@
 <?php 
 include_once './conexion.php';
 
-
 class MasterClass{
+    static $columnasdb =[];
+    static $alertas = [];
     /**
      * Esta función se encarga de insertar o actualizar un registro en la base de datos.
      * @param array $arg Arreglo asociativo con la informacion de la tabla y las columnas a donde será insertada la información.
@@ -88,7 +89,7 @@ class MasterClass{
         $conn = Database::getConnection();
         try{
             $stmt = $conn->query("SELECT * FROM ".static::class. " order by Id desc" );
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
         }catch(Exception $error){
             header('HTTP/1.1 500 Error with consult');
             die();
@@ -100,7 +101,7 @@ class MasterClass{
         
         try{
             $stmt = $conn->query("SELECT * FROM ".static::class." where $columna = $valor");
-            return  $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return  ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
         }catch(Exception $th) {
             header('HTTP/1.1 500 Error with consult');
             die();
@@ -111,7 +112,7 @@ class MasterClass{
     public static function like($columna, $valor):array |null{
         $conn = Database::getConnection();
         $stmt = $conn->query("SELECT * FROM ".static::class." where $columna like '%$valor%'");
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];;
     }
     
     

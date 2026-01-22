@@ -1,5 +1,3 @@
-<?php include_once '../src/body/header.php' ?>
-
 <h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
         <span class="badge bg-dark">Vender</span>
     </h2>
@@ -131,5 +129,3 @@
 
 
 <script src="/src/build/js/index.js"></script>    
-
-<?php include_once '../src/body/footer.php' ?>

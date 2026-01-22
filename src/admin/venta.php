@@ -1,9 +1,8 @@
 <?php
 
 include_once '../body/header.php';
-?>
-    
-        <main class="principal">
+?>   
+        <main class="container-lg">
             
             <div class="card text-center">
                 <div class="card-body">
@@ -49,6 +48,10 @@ include_once '../body/header.php';
     
 </section>
     <script src="/src/build/js/venta.js"></script>
+        </body>
+
+
 <?php
-    include_once '../body/footer.php';
+
+include_once '../body/footer.php';
 ?>

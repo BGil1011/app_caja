@@ -26,7 +26,7 @@ class Perdida extends MasterClass{
         $conn = Database::getConnection();
         try{
             $stmt = $conn->query("SELECT * FROM Perdida_completa ORDER BY fecha DESC;" );
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
         }catch(Exception $error){
             header('HTTP/1.1 500 Error with consult');
             die();

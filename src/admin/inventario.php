@@ -1,7 +1,3 @@
-<?php
-
-include_once '../body/header.php';
-?>
 
 <main class="principal">
     <div class="d-flex flex-row bd-highlight mb-3">
@@ -106,5 +102,3 @@ include_once '../body/header.php';
 </div>
 
 <script src="/src/build/js/Inventario.js"></script>
-<?php
-include_once '../body/footer.php';

@@ -1,4 +1,3 @@
-<?php include_once '../body/header.php' ?>
 
 <main >
         <h2 class="mx-auto" style="width: 400px;text-transform:uppercase;"> 
@@ -76,8 +75,8 @@
 
 
 <div id="myModal" class="modal">
-    <div class="modal-content">
-        <span class="close">&times;</span>
+    <div class="modal-content container-md">
+        <span class="close container">&times;</span>
         <label for="suplidor">Suplidor</label>
         <div>
                 <input id="suplidor" class="busqueda" type="text" placeholder="buscar">
@@ -143,6 +142,10 @@
                 <label>descuento</label>
                 <input type="number" id="descuento"  min="0" value="0" placeholder="descuento" >        
         </div>
+        <div id="otros_gastos" style="border-bottom:  black 1px solid;">
+                <label>Otros</label>
+                <input type="number" id="descuento"  min="0" value="0" placeholder="descuento" >        
+        </div>
 
         <div class="add" id="add">
                 <a href="#add" style="padding:5px; color:white; background-color:green;">+</a>
@@ -157,4 +160,3 @@
 <script src="/src/build/js/compras.js" ></script>
 
 
-<?php include_once '../body/footer.php' ?>    
