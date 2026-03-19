@@ -1,6 +1,6 @@
-document.addEventListener('DOMContentLoaded',()=>{
-    inicio();
-});
+// document.addEventListener('DOMContentLoaded',()=>{
+//     inicio();
+// });
 
 const buscar_cliente = document.querySelector('#cedula');
 const b_cliente = document.querySelector('#b_cliente');

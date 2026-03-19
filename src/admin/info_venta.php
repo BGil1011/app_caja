@@ -1,7 +1,4 @@
-<?php
 
-include_once '../body/header.php';
-?>   
         <main class="container-lg">
             
             <div class="card text-center">
@@ -47,11 +44,4 @@ include_once '../body/header.php';
     </div>
     
 </section>
-    <script src="/src/build/js/venta.js"></script>
-        </body>
-
-
-<?php
-
-include_once '../body/footer.php';
-?>
+  

@@ -1,5 +1,9 @@
 'Use strict'
 //const { default: Swal } = require("sweetalert2");
+document.addEventListener('DOMContentLoaded',()=>{
+    inicio();
+});
+const c_sesion = document.getElementById('c_session');
 var inventario = false;
 const tr = document.querySelector('.table thead tr');
 tr? tr.classList.add('sticky-top', 'bg-light'): null;
@@ -81,7 +85,17 @@ function Modal(button= '') {
     
   }
 }
-
+if(c_sesion){
+  c_sesion.addEventListener('click',async ()=>{
+    const consulta = await fetch(`http://${window.location.host}/database.php/usuario/logout`,{
+      method:'POST'
+    } );
+    const result = await consulta.json();
+    if(result.resultado){
+      window.location.href = result.ruta;
+    }
+  })
+}
 function confirmar() {
   const inputs_number = document.querySelectorAll('input[type="number"]');
   const modal_inputs_text = document.querySelectorAll('.modal-content input[type="text"]');
@@ -167,10 +181,11 @@ function confirmar() {
 
 function error(elm, mensaje){
   let tipo;
-  const error = document.createElement('P');
-  elm.classList.add('error')
-  error.classList.add('error');
-  
+  const error = document.createElement('div');
+  elm.classList.add('error');
+  error.classList.add("alert", "alert-danger",'row');
+  error.role= 'alert';
+  const alertas = document.getElementById('alertas');
   if(elm.id){
     tipo =elm.id;
   }else{
@@ -178,10 +193,9 @@ function error(elm, mensaje){
   }
   error.classList.add(tipo);
   error.textContent = mensaje
-  elm.after(error);
-  
+  alertas.appendChild(error);
   setTimeout(() => {
-    const err = document.querySelector(`p.error.${tipo}`);
+    const err = document.querySelector(`div.alert.${tipo}`);
     elm.classList.remove('error')
     err.remove();
   }, 3000);

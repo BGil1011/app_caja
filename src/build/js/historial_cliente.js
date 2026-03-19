@@ -1,6 +1,6 @@
- document.addEventListener('DOMContentLoaded',()=>{
-    inicio();
- });
+//  document.addEventListener('DOMContentLoaded',()=>{
+//     inicio();
+//  });
 
  let historial_cliente;
 

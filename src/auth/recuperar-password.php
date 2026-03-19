@@ -16,6 +16,6 @@
 </form>
 
 <div class="acciones">
-    <a href="/">¿Ya tienes cuenta? Iniciar Sesión</a>
-    <a href="/crear-cuenta">¿Aún no tienes cuenta? Obtener una</a>
+    <a href="/auth/login">¿Ya tienes cuenta? Iniciar Sesión</a>
+    <a href="/auth/crear-cuenta">¿Aún no tienes cuenta? Obtener una</a>
 </div>

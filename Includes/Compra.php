@@ -20,7 +20,7 @@ class Compra extends MasterClass {
         try {
             //return ['resultado'=>$query];
             $stmt = $conn->query($query);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);            
+            return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];            
         } catch (Exception $th) {
             return ["resultado"=>$query,"error"=>$th->getMessage()];    
         }

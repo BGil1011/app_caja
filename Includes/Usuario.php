@@ -1,43 +1,56 @@
 <?php
-
 class Usuario extends MasterClass{
-    public static $alertas=[];
-    public $id;
-    public $nombre;
-    public $apellido;
-    public  $alias;
-    public  $password;
-    public $palabra;
-    public  $delete;
+    public $alertas=[];
+    public $usuario = ['id'=>0,'nombre'=>'','apellido'=>'','alias'=>'','password'=>'','eliminado'=>0, 'rol'=> 0];
   
-public function __construct($alias,  $password,$nombre=null, $apellido=null,   $palabra=null,  $delete=null)
+public function __construct($arg=[])//$alias=null,  $password=null,$nombre=null, $apellido=null,  $eliminado=null)
 {
-    $this->nombre = $nombre;
-    $this->apellido = $apellido;
-    $this->alias = $alias;
-    $this->password = $password;
-    $this->palabra = $palabra;
-    $this->delete = $delete;
-
+    foreach($arg as $key=>$value){    
+        //arreglar esto
+        if(isset($this->usuario["$key"])){
+            $this->usuario["$key"] = $value;
+        }
+    }
 }
-  public static function traeUsuario($alias): Usuario{
+
+  public static function trae_usuario($alias): Usuario|null{
         $conn = Database::getConnection();
         try{
-            $stmt = $conn->query("SELECT * FROM ".self::class." where alias = $alias and delete = 0 LIMIT 1");
-            $user =  $stmt->fetchAll(PDO::FETCH_ASSOC);
-            $Nuser = new Usuario($user['alias'],$user['password'],$user['nombre'],$user['apelliudo'],$user['palabra'], $user['delete']);
-            $Nuser->id = $user['id'];
+            $stmt = $conn->query("SELECT * FROM ".self::class." where alias = '$alias' and eliminado = 0 limit 1");
+            $user =  $stmt->fetchAll(PDO::FETCH_ASSOC)[0]; 
+            $Nuser = new Usuario($user);
             return $Nuser;
+            
         }catch(Exception $th) {
-            header('HTTP/1.1 500 Error with consult');
+            header('HTTP/1.1 500 Error with consult Usuario Traer');
             die();
         }
     }
 
-    public static function traer_todo():array|null{
+    public static function trae_admins_count():array|null{
         $conn = Database::getConnection();
         try{
-            $stmt = $conn->query("SELECT * FROM ".static::class. " order by Id desc WHERE id > 1" );
+            $stmt = $conn->query('SELECT count(id) as conteo FROM '.static::class. ' WHERE rol =1' );
+            return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
+        }catch(Exception $error){
+            header('HTTP/1.1 500 Error with consult');
+            die();
+        }
+    }
+    public static function trae_usuarios():array|null{
+        $conn = Database::getConnection();
+        try{
+            $stmt = $conn->query('SELECT * FROM '.static::class. " WHERE rol != 1" );
+            return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
+        }catch(Exception $error){
+            header('HTTP/1.1 500 Error with consult');
+            die();
+        }
+    }
+    public static function trae_admins():array|null{
+        $conn = Database::getConnection();
+        try{
+            $stmt = $conn->query('SELECT * FROM '.static::class. " WHERE rol = 1 AND id >1" );
             return ['resultado'=>$stmt->fetchAll(PDO::FETCH_ASSOC)];
         }catch(Exception $error){
             header('HTTP/1.1 500 Error with consult');
@@ -47,34 +60,40 @@ public function __construct($alias,  $password,$nombre=null, $apellido=null,   $
     // Mensajes de validación para la creación de una cuenta
     
     public  function validarLogin() {
-        if(!$this->alias) {
-            self::$alertas['error'][] = 'El email es Obligatorio';
-        }
-        if(!$this->password) {
-            self::$alertas['error'][] = 'El Password es Obligatorio';
-        }
-        if(!$this->alias) {
-            self::$alertas['error'][] = 'El alias es Obligatorio';
-        }
-        if(!$this->password) {
-            self::$alertas['error'][] = 'El Password es obligatorio';
-        }
-        if(strlen($this->password) < 6) {
-            self::$alertas['error'][] = 'El Password debe tener al menos 6 caracteres';
+        if(!$this->usuario['alias']) {
+            $this->alertas['alias'] = 'El alias es Obligatorio';
+        }else if(!$this->usuario['password']) {
+            $this->alertas['password'] = 'El Password es Obligatorio';
+        }else if(strlen($this->usuario['password']) < 6) {
+            $this->alertas['password'] = 'El Password debe tener al menos 6 caracteres';
         }
     }
 
+    public static function crearUsuario($objeto):array|null{
+        $NewUsuario = new Usuario($objeto);
+        unset($NewUsuario->usuario['id']);
+        $NewUsuario->hashPassword();
+        $NewUsuario->usuario['entrada'] = new DateTime();
+        $NewUsuario->usuario['rol'] = 1;
+        return  self::guardar($NewUsuario->usuario);
+    }
     
-    public function hashPassword() {
-        $this->password = password_hash($this->password, PASSWORD_BCRYPT);
+    protected function hashPassword() {
+        $this->usuario['password'] = password_hash($this->usuario['password'], PASSWORD_BCRYPT);
     }
 
-
+    public function obtener_rol():string{
+        return match(intval($this->usuario['rol'])){
+            1=> 'admin',
+            2=>'cajero',
+            default=> 'generico'
+        };
+    }
     public function comprobarPassword($password) {
-        $resultado = password_verify($password, $this->password) && !$this->delete;
+        $resultado = password_verify($password, $this->usuario['password']) && !$this->usuario['eliminado'];
         
         if(!$resultado) {
-            self::$alertas['error'][] = 'Password Incorrecto o tu cuenta ha sido eliminada';
+            $this->alertas['confirmacion'] = 'Credenciales no validas';
         }
         return $resultado;
     }

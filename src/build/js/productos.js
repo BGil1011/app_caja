@@ -1,6 +1,6 @@
-document.addEventListener('DOMContentLoaded',()=>{
-    inicio();    
-});
+// document.addEventListener('DOMContentLoaded',()=>{
+//     inicio();    
+// });
 
 const input_Id = document.getElementById('Id');
 const input_codigo = document.getElementById("codigo");;

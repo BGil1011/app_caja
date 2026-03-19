@@ -1,6 +1,6 @@
-document.addEventListener('DOMContentLoaded',()=>{
-    inicio();
-});
+// document.addEventListener('DOMContentLoaded',()=>{
+//     inicio();
+// });
 
 const input_Id = document.getElementById('Id')
 const input_nombre = document.getElementById('nombre');
@@ -79,7 +79,7 @@ function mostrar_suplidores(){
         mas.innerHTML = `
             <a
             class="btn btn-primary"
-            href="/src/admin/ver_mas.php"
+            href="/admin/ver_mas"
             role="button"
             >Ver</a>
         `

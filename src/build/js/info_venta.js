@@ -1,6 +1,6 @@
-document.addEventListener("DOMContentLoaded",()=>{
-    inicio()
-})
+// document.addEventListener("DOMContentLoaded",()=>{
+//     inicio()
+// })
 
 
 const detalle_tbody = document.getElementById('detalle_tbody');

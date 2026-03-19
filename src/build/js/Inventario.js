@@ -1,10 +1,10 @@
-document.addEventListener('DOMContentLoaded',()=>{
-    try{
-        inicio();
-    }catch(er){
-        console.log(er);
-    }   
-});
+// document.addEventListener('DOMContentLoaded',()=>{
+//     try{
+//         inicio();
+//     }catch(er){
+//         console.log(er);
+//     }   
+// });
 let lista = [];
 let lista_filtro = [];
 const ventas = {

@@ -50,7 +50,3 @@
             </div>
   </div>
 </div>
-<script src="/src/build/js/suplidor.js"></script>
-<?php
-include_once '../body/footer.php';
-    

@@ -118,5 +118,3 @@
   </div>
     </div>
 </div>
-<script src="/src/build/js/ventas.js"></script>
-    

@@ -1,18 +1,20 @@
 <?php
  session_start();
-    $pages = [];
-    if($pages !== [] && isset($_SESSION['rol'])){
+    static $pages = [];
+    if(isset($_SESSION['rol'])){
+        $pages = [];
         foreach ( scandir( __DIR__."/../{$_SESSION['rol']}") as $file) {
             $pages[] = '/'.$_SESSION['rol'].'/'.$file;
         }
-    }else{
+    }else if($pages==[]){
         foreach ( scandir( __DIR__."/../auth") as $file) {
             $pages[] = '/auth/'.$file;
         }
     }
-    var_dump($pages);
-    echo '<br>';
-    var_dump($_SESSION);
+    $ruta = $_SERVER['PATH_INFO'];
+    //var_dump($pages);
+    //echo '<br>';
+    //var_dump($_SESSION);
 ?>
 
 <!doctype html>
@@ -37,54 +39,78 @@
 
     </head>
     
-    <body class="container-xxl">
+    <body>
         <header >
+        <div style="width: 90%;margin-left:400px">
 
+        </div>
         <?php
             $name= isset($_SERVER['PATH_INFO'])? explode('/',$_SERVER['PATH_INFO'])[2]: ''; 
-            switch($_SESSION['rol']?? ''){
-            case 'user':
+        ?>
+
+        
+        <?php
+
+            if(isset($_SESSION['rol'])){
+            ?>
+
+        <nav class="navbar navbar-expand-xl navbar-light bg-light"  >
+            <div class="container-fluid ">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navegacion" aria-controls="navegacion" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            <div class="collapse navbar-collapse" id="navegacion">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        
+
+            <?php
+                foreach($pages as $page){
+                    $route = str_replace('.php','',$page);
+                    if(!str_contains($route,'_') && !str_contains($route,'.')){
+            ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?php echo $route ?>" aria-current="page"><?php echo explode('/',$route)[2] ?></a>
+                    </li>
+            <?php
+                    }    
+                }
+            ?>
+                <li class="nav-item">
+                    <button class="btn btn-danger" id="c_session" >Cerrar Session</button>
+                </li> 
+            <?php
+                }
+            ?>
             
-        ?>
-        <nav class="nav justify-content-end">
-            <a class="nav-link active" href="/user/index" aria-current="page">Vender</a>
-            <a class="nav-link" href="/user/clientes">Clientes</a>
-            <a class="nav-link" href="/admin/productos">Admin</a>
-        <?php
-            break;
-            case 'admin':
-        ?>
-         <nav class="nav justify-content-end">
-            <a class="nav-link active" href="/user/index" >Index</a>
-            <a class="nav-link" href="/admin/productos">Productos</a>
-            <a class="nav-link" href="/admin/compras">Compras</a>
-            <a class="nav-link" href="/admin/suplidor">Suplidor</a>
-            <a class="nav-link" href="/admin/ventas">Ventas</a>
-            <a class="nav-link" href="/admin/inventario">Inventario</a>
-            <a class="nav-link" href="/admin/Otros">otros</a>
-         <?php
-         break; 
-            }
-         ?>
-
-    </nav> 
+                </ul>
+            </div>
+        </div> 
+        </nav>
         </header>
-
-        <?php
+               
+        <div class="container-xxl" >
+            <?php
     
-    if($_SESSION == []){
-        include_once "../auth/login.php";    
-    }else{
-        $resul = array_search($_SERVER['PATH_INFO'].'.php',$pages);
-        if($resul){
-            include_once '..'.$_SERVER['PATH_INFO'].'.php';
-        }else{
-            include_once '../../error-404.php';   
-        }
-    }
-    ?>
+            
+            if(isset($_SERVER['PATH_INFO'])){
+            $resul = array_search($_SERVER['PATH_INFO'].'.php',$pages);
+                if($resul){
+                    include_once '..'.$_SERVER['PATH_INFO'].'.php';
+                }else{
+                    include_once '../../error-404.php';   
+                } 
+            }else{
+                header("Location: /auth/login");
+                //include_once '../auth/login.php';
+            }
+            
+            ?>
+        </div>
 
 <footer>
+     <div class="container" id="alertas" style="position: fixed;">
+
+                </div>
             <!-- place footer here -->
         </footer>
         <!-- Bootstrap JavaScript Libraries -->
@@ -93,6 +119,7 @@
             src="/bootstrap-5.0.2-dist/js/bootstrap.min.js"
         ></script>
         <script src="/app.js"></script>
+        <script src="/src/build/js/<?php echo $name; ?>.js"></script>
        
     </body>
 </html>

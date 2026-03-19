@@ -89,7 +89,7 @@
         </div>
 
         <div class="productos">
-                <div class="producto_1" style="border-bottom:  black 1px solid;">
+                <div class="producto_1 container" style="border-bottom:  black 1px solid;">
                         <div>
                                 <label >Producto</label>
                                 <div>
@@ -110,7 +110,7 @@
                                         <label >Precio</label>
                                         <input type="number" class="precio"  min="0" placeholder="precio" >
                                 </div>
-                                <div class="individual" style="flex-direction:row">
+                                <div class="individual row" style="flex-direction:row">
                                         <div>
                                                 <label >Impuesto</label>
                                                 <input type="number" class="impuesto"  min="0" placeholder="Impuesto" value="0">
@@ -157,6 +157,6 @@
         </div>
   </div>
 </div>
-<script src="/src/build/js/compras.js" ></script>
+<!-- <script src="/src/build/js/compras.js" ></script> -->
 
 

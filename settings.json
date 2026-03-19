@@ -32,11 +32,11 @@
     "web_server": {
         "listen_on": ["127.0.0.1", 0],
         "www_directory": "www",
-        "index_files": [ "/src/user/index.php"],
+        "index_files": [ "/src/body/layout.php"],
         "cgi_interpreter": "php/php-cgi.exe",
         "cgi_extensions": ["php"],
         "cgi_temp_dir": "",
-        "404_handler": "/src/user/index.php",
+        "404_handler": "/src/body/layout.php",
         "hide_files": []
     },
     "chrome": {

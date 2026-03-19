@@ -3,7 +3,7 @@ include_once './conexion.php';
 
 class MasterClass{
     static $columnasdb =[];
-    static $alertas = [];
+    //static $alertas = [];
     /**
      * Esta función se encarga de insertar o actualizar un registro en la base de datos.
      * @param array $arg Arreglo asociativo con la informacion de la tabla y las columnas a donde será insertada la información.
@@ -19,7 +19,6 @@ class MasterClass{
     }
     private static function insertar($arg =[]): array|null{
         $conn = Database::getConnection();
-        
         $query = "insert into ";
         $query .= static::class . " (";
         $query.= implode(',', array_keys($arg));
@@ -31,8 +30,8 @@ class MasterClass{
             $query.= implode('", "', array_values($arg));
             $query .= '")';
             $query = str_replace(['"false"','"true"','"null"','""',"'"], [0,1,'null','null',' '], $query);
+            //return [$query];
             $stmt = $conn->prepare($query);        
-            // return [$query];
             $resp= [];
             $stmt->execute();
             $resp['resultado']=true;

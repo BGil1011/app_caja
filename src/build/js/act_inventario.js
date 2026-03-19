@@ -1,7 +1,7 @@
 'Use strict'
-document.addEventListener('DOMContentLoaded',()=>{
-    inicio();
-});
+// document.addEventListener('DOMContentLoaded',()=>{
+//     inicio();
+// });
 let lista = [];
 let lista_filtro = [];
  

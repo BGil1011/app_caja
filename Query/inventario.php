@@ -17,7 +17,7 @@ switch($method){
             $resp['fiado'] = Cliente::total()['deudas'];
             $resp['deudas'] = Pago::traer_pagos()['total'];
             $resp['lista'] = Inventario::traer_todo();
-            echo json_encode($resp);
+            echo json_encode(['resultado'=>$resp]);
         break;
 
     default:

@@ -1,6 +1,6 @@
-document.addEventListener('DOMContentLoaded',()=>{
-    inicio();
-});
+// document.addEventListener('DOMContentLoaded',()=>{
+//     inicio();
+// });
 
 const year = document.querySelector('#year');
 const month = document.querySelector('#month');

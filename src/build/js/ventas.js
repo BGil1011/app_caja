@@ -1,7 +1,7 @@
-document.addEventListener('DOMContentLoaded',()=>{
-    inicio();
+// document.addEventListener('DOMContentLoaded',()=>{
+//     inicio();
 
-});
+// });
 const year = document.getElementById('year');
 const month = document.getElementById('month');
 const day = document.getElementById('day');

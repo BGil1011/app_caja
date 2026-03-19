@@ -100,4 +100,4 @@
 </div>
 
 
-<script src="/src/build/js/act_inventario.js"></script>
+<!-- <script src="/src/build/js/act_inventario.js"></script> -->

@@ -97,8 +97,8 @@
 
 <div class="card text-end">
     <div class="card-body">
-        <a class="actualizar btn btn-warning" href="/src/admin/actualizar_inventario.php">Actualizar inventario</a>
+        <a class="actualizar btn btn-warning" href="/admin/actualizar_inventario">Actualizar inventario</a>
     </div>
 </div>
 
-<script src="/src/build/js/Inventario.js"></script>
+<!-- <script src="/src/build/js/Inventario.js"></script> -->
