@@ -1,6 +1,6 @@
 conexion.php
 dialogs.php
-error-*.php
+error-500.php
 phpinfo.php
 pretty-urls.php
 /img
@@ -9,3 +9,9 @@ _pdo.php
 #/bootstrap-5.0.2-dist
 sqlite.php
 popup.php
+/*.php
+node_modules
+*.db
+gulpfile.js
+package.json
+*.sql

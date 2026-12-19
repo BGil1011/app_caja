@@ -72,7 +72,7 @@ function mostrar_inventario() {
         const l_ven = document.createElement('td');
         producto.textContent = el.descripcion;
         cant_comp.textContent = el.cantidad_comprada;
-        cant_ven.textContent = el.cantidad_vendida-el.fiado;
+        cant_ven.textContent = el.cantidad_vendida;
         fiado.textContent = el.fiado;
         disponible.textContent = el.cantidad_disponible??0.00;
         l_comp.textContent = el.ultima_compra?? '-';

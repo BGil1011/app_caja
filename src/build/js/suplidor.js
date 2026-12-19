@@ -76,13 +76,14 @@ function mostrar_suplidores(){
         });
         editar.appendChild(editarBtn);
         const mas = document.createElement('TD');
+        const suplidorId = op.id ?? op.Id;
         mas.innerHTML = `
             <a
-            class="btn btn-primary"
-            href="/admin/ver_mas"
+            class="btn btn-primary btn-sm"
+            href="/admin/ver_mas?id=${encodeURIComponent(suplidorId)}"
             role="button"
             >Ver</a>
-        `
+        `;
         nuevo.appendChild(nombre);
         nuevo.appendChild(rnc);
         nuevo.appendChild(editar);
@@ -100,7 +101,7 @@ async function guardar(obj) {
         }
         formData.append('nombre',obj.nombre);
         formData.append('rnc',obj.rnc);
-        const consulta = await fetch(`http://${window.location.host}/database.php/suplidor`,{
+        const consulta = await apiFetch('suplidor',{
             method: 'POST',
             body: formData
         });

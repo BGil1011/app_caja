@@ -78,16 +78,17 @@ async function inicio(){
     addEvento()
     Swal.close();
     const [externo,deuda,perdida,producto,razon] = await Promise.all([
-        cargar('otros/gasto','gastos'),cargar('otros/deuda','deudas'),cargar('otros/perdida','perdidas'),cargar('producto/perdida','perdidas'),cargar('otros/razon','perdidas')
+        cargar('otros/gasto','gastos'),cargar('otros/deuda','deudas'),cargar('otros/perdida','perdidas'),cargar('otros/producto','perdidas'),cargar('otros/razon','perdidas')
     ]);
     datos[1].lista = externo;
     datos[2].lista = deuda;
     datos[3].lista = perdida;
     datos[3].productos = producto;
     datos[3].filtrado = producto;
+    datos[3].razones = razon;
     razon.forEach(r=>{
         const option = document.createElement('option');
-        option.value = r.Id;
+        option.value = r.id;
         option.textContent = r.concepto;
         razones.appendChild(option);
     });
@@ -117,7 +118,7 @@ function mostrar_tabla() {
             const dinero = document.createElement('td');
             const fecha = document.createElement('td');
             
-            concepto.textContent = l.concepto;
+            concepto.textContent = l.concepto??l.razon;
             dinero.textContent = '$'+ (l.dinero != undefined? l.dinero : l.total);
             fecha.textContent = l.fecha;
             if(actual.numero == 4){
@@ -171,10 +172,21 @@ function addEvento() {
                     }
             }
             mostrar_tabla();
+            const ayuda = document.getElementById('ayuda-deuda');
+            const titulo = document.getElementById('titulo-movimiento');
+            const guardar = document.getElementById('guardar');
             if(actual.numero === 3){
-                abonar.style.display = '';
+                abonar.hidden = false;
+                ayuda.hidden = false;
+                titulo.textContent = 'Deuda';
+                guardar.textContent = 'Guardar préstamo';
+                guardar.title = 'Suma el dinero que te prestaron';
             }else{
-                abonar.style.display = 'none'
+                abonar.hidden = true;
+                ayuda.hidden = true;
+                titulo.textContent = 'Movimiento';
+                guardar.textContent = 'Guardar';
+                guardar.title = '';
             }
         });
     });
@@ -190,7 +202,7 @@ function addEvento() {
             opcion.textContent = op.descripcion.toLowerCase() //op.descripcion
             opciones.appendChild(opcion);
             opcion.addEventListener("click",()=> {
-                actual.producto = op.Id
+                actual.producto = op.empresa_producto_id
                 busqueda.value = op.descripcion;
                 borrarOpciones();
             });
@@ -202,7 +214,7 @@ function addEvento() {
         if(e.key === 'Enter'){
             if (opciones.firstChild) {
                 const filtro = datos[3].filtrado.find(op=>opciones.firstChild.textContent || op.codigo == e.target.value )//&& parseFloat(op.cantidad_disponible)>0) // op.descripcion  || op.codigo
-                actual.producto = filtro.Id
+                actual.producto = filtro.empresa_producto_id
                 busqueda.value = filtro.descripcion;
                 borrarOpciones();   
             }
@@ -213,7 +225,7 @@ function addEvento() {
     });
     cantidad.addEventListener('input',e=>{
         actual.cantidad = parseFloat(e.target.value).toFixed(2);
-        actual.total = parseFloat(e.target.value)*actual.productos.find(p=>p.Id == actual.producto).precio_compra
+        actual.total = parseFloat(e.target.value)*actual.productos.find(p=>p.empresa_producto_id == actual.producto).precio_compra??1
     });
 
     for (let i = 1; i <= 12; i++) {
@@ -357,6 +369,7 @@ function addEvento() {
                     await guarda_externo(fecha);
                     break;
                 case 'debido':
+                    actual.dinero = Math.abs(parseFloat(actual.dinero) || 0);
                     await guarda_debido(fecha);
                     break;
                 case 'perdida':
@@ -368,8 +381,10 @@ function addEvento() {
 
     abonar.addEventListener('click', async ()=>{
         const fecha = fecha_hora();
-        actual.dinero = -actual.dinero;
+        const monto = Math.abs(parseFloat(actual.dinero) || 0);
+        actual.dinero = -monto;
         await guarda_debido(fecha);
+        actual.dinero = monto;
     });
 }
 function borrarOpciones(){
@@ -412,7 +427,7 @@ async function guarda_ingreso(fecha){
         form.append('total',actual.dinero);
         form.append('fecha',fecha);
 
-        const consulta = await fetch(`http://${window.location.host}/database.php/otros/ingreso`,{
+        const consulta = await apiFetch('otros/ingreso',{
             method:'POST',
             body:form
         });
@@ -443,7 +458,7 @@ async function guarda_externo(fecha){
         form.append('dinero',actual.dinero);
         form.append('fecha',fecha);
 
-        const consulta = await fetch(`http://${window.location.host}/database.php/otros/gasto`,{
+        const consulta = await apiFetch('otros/gasto',{
             method:'POST',
             body:form
         });
@@ -469,33 +484,35 @@ async function guarda_externo(fecha){
 
 async function guarda_perdida(fecha){
     try {
-        const form = new FormData();
-        form.append('producto_id',actual.producto);
-        form.append('cantidad',actual.cantidad);
-        form.append('total',actual.total);
-        form.append('razon',actual.razon)
-        form.append('fecha',fecha);
-
-        const consulta = await fetch(`http://${window.location.host}/database.php/otros/perdida`,{
+        console.log(actual);
+        const body = {
+            empresa_producto_id:actual.producto,
+            cantidad:actual.cantidad,
+            total:actual.total,
+            razon:actual.razon,
+            fecha:fecha
+        };
+        const consulta = await apiFetch('otros/perdida',{
             method:'POST',
-            body:form
+            body: JSON.stringify(body)
         });
 
         const resultado = await consulta.json();
 
         if (resultado.resultado == true) {
+           actual.producto = resultado.id;
             actual.lista.unshift({
-                descripcion: actual.productos.find(p=>p.Id == actual.producto),
+                descripcion: actual.productos.find(p=>p.empresa_producto_id == actual.producto).descripcion??'-',
                 cantidad: actual.cantidad,
                 total: actual.total,
-                concepto: actual.concepto,
+                concepto: actual.razones.find(r=>r.id==actual.razon).concepto,
                 fecha:fecha
             });
-            actual.producto = 0;
             actual.lista_filtro = actual.lista
-            mostrar_tabla_perdida();
+            mostrar_tabla();
             completado()
             limpiar()
+            actual.producto = 0;
         }
         
     } catch (error) {
@@ -510,7 +527,7 @@ async function guarda_debido(fecha){
         form.append('dinero',actual.dinero);
         form.append('fecha',fecha);
 
-        const consulta = await fetch(`http://${window.location.host}/database.php/otros/deuda`,{
+        const consulta = await apiFetch('otros/deuda',{
             method:'POST',
             body:form
         });

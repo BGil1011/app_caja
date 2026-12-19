@@ -35,11 +35,12 @@
   }
   
   .lista {
-    height: 450px;
+    max-height: min(65vh, 520px);
     text-transform: uppercase;
-    overflow-y: scroll;
-    width: 98%;
-
+    overflow-y: auto;
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
   }
   
   table {
@@ -71,56 +72,91 @@
     cursor: pointer;
   }
   
-  /* The Modal (background) */
-  .modal {
-    display: none; /* Hidden by default */
-    position: fixed; /* Stay in place */
-    z-index: 1; /* Sit on top */
+  /* Unified modal (cajero / admin) */
+  #myModal.modal,
+  .modal.cajero-modal {
+    display: none;
+    position: fixed;
+    z-index: 1500;
     left: 0;
     top: 0;
-    width: 100%; /* Full width */
-    height: 100%; /* Full height */
-    overflow: auto; /* Enable scroll if needed */
-    background-color: rgb(0, 0, 0); /* Fallback color */
-    background-color: rgba(0, 0, 0, 0.4); /* Black w/ opacity */
-    overflow-y: scroll;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.45);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #myModal .modal-dialog {
+    max-width: min(760px, 94vw);
+    margin: 8vh auto;
+  }
+
+  #myModal .modal-content,
+  .cajero-modal .modal-content,
+  .modal-content.modal-content-sm {
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    margin: 8vh auto;
+    padding: 1.25rem 1.35rem;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    width: min(480px, 92vw);
+  }
+
+  #myModal .modal-content.modal-content-wide,
+  .cajero-modal .modal-content.container-md,
+  .cajero-modal .modal-content.pago {
+    width: min(720px, 94vw);
+  }
+
+  #myModal .modal-content label,
+  .cajero-modal .modal-content label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.35rem 0 0.15rem;
+    max-width: none;
+  }
+
+  #myModal .modal-content input,
+  #myModal .modal-content select,
+  #myModal .modal-content textarea,
+  .cajero-modal .modal-content input,
+  .cajero-modal .modal-content select {
+    max-width: 100%;
+    padding: 0.375rem 0.75rem;
+  }
+
+  #myModal .modal-content .modal-actions,
+  #myModal .modal-content .acciones,
+  .cajero-modal .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  #myModal #guardar.btn-success,
+  .cajero-modal #guardar.btn-success {
+    background: #157347;
+    border-color: #157347;
   }
   
   label {
     font-size: 20px;
   }
   
-  /* Modal Content/Box */
-  .modal-content {
-    display: flex;
-    flex-direction: column;
-    background-color: #fefefe;
-    margin: 7% auto; /* 15% from the top and centered */
-    padding: 20px;
-    border: 1px solid #888;
-    width:max-content; /* Could be more or less, depending on screen size */
-    border-radius: 10px;
-  }
+  /* Legacy modal content helpers (forms inside custom modals) */
   .modal-content p {
     margin-top: 0;
-  }
-  .modal-content label, .modal-content div {
-    padding: 10px 0;
-  }
-  .modal-content input, .modal-content label, .modal-content div {
-    max-width: 400px;
-    padding:  0 10px;
-  }
-  .modal-content select, .modal-content input[type=date] {
-    max-width: 200px;
-  }
-  .modal-content input[type=number] {
-    max-width: 100px;
   }
   .modal-content .compra {
     display: flex;
     flex-direction: column;
-    width: 100%; /* Could be more or less, depending on screen size */
+    width: 100%;
   }
   
   .productos div {
@@ -194,17 +230,302 @@
   }
   
   header {
-    height: 60px;
+    height: auto;
+    display: block;
+  }
+
+  nav {
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+    width: 100%;
+    position: relative;
+    right: auto;
+  }
+
+  .app-body {
+    background: linear-gradient(180deg, #f4f7f5 0%, #eef2ef 100%);
+    min-height: 100vh;
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+  }
+
+  .app-navbar {
+    background: linear-gradient(90deg, #157347 0%, #1aa179 50%, #157347 100%) !important;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .app-brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff !important;
+  }
+
+  .app-user {
+    color: rgba(255, 255, 255, 0.92) !important;
+    font-size: 0.95rem;
+    margin-right: 0.75rem;
+  }
+
+  .app-nav-link {
+    color: rgba(255, 255, 255, 0.88) !important;
+    border-radius: 999px;
+    padding: 0.45rem 0.95rem !important;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    text-transform: capitalize;
+  }
+
+  .app-nav-link:hover,
+  .app-nav-link:focus {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .app-nav-link.active {
+    color: #157347 !important;
+    background: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  .app-logout {
+    border-color: rgba(255, 255, 255, 0.65);
+    color: #fff;
+  }
+
+  .app-logout:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .app-navbar--roles {
+    position: relative;
+    z-index: 2100;
+  }
+
+  .app-navbar--roles,
+  .app-navbar--roles .container-fluid,
+  .app-navbar--roles .navbar-collapse,
+  .app-navbar--roles .navbar-nav {
+    overflow: visible;
+  }
+
+  .role-accordion-wrap {
+    position: relative;
+    z-index: 2100;
+    width: min(260px, 100%);
+    align-self: flex-start;
+  }
+
+  .role-accordion {
+    display: flex;
+    flex-direction: column;
+    width: min(260px, 90vw);
+    gap: 0.25rem;
+    padding: 0.4rem;
+    border-radius: 0.85rem;
+    background: linear-gradient(180deg, #157347 0%, #128a66 100%);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    position: relative;
+    z-index: 2100;
+  }
+
+  @media (min-width: 1200px) {
+    .role-accordion-wrap {
+      position: static;
+      width: auto;
+    }
+
+    .role-accordion {
+      position: absolute;
+      top: 100%;
+      right: 1rem;
+      margin-top: 0.35rem;
+    }
+  }
+
+  .role-accordion-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .role-accordion-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 0.55rem;
+    padding: 0.5rem 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .role-accordion-btn::after {
+    content: "";
+    display: inline-block;
+    margin-left: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    padding: 3px;
+    transform: rotate(45deg) translateY(-2px);
+  }
+
+  .role-accordion-btn.open {
+    background: #fff;
+    color: #157347;
+  }
+
+  .role-accordion-btn.open::after {
+    transform: rotate(-135deg) translateY(-1px);
+  }
+
+  .role-accordion-panel {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    padding: 0.25rem 0 0.35rem;
+    gap: 0.15rem;
+  }
+
+  .role-accordion-panel.show {
     display: flex;
   }
-  
-  nav {
-    margin: 0.5rem 0;
-    padding: 0.5rem 0;
-    border-bottom: #aaa 2px solid;
-    width: fit-content;
-    position: absolute;
-    right: 0;
+
+  .role-accordion-panel .app-nav-link {
+    width: 100%;
+    border-radius: 0.5rem;
+    display: block;
+    text-align: left;
+  }
+
+  .app-main {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .table-wrap {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(21, 115, 71, 0.08);
+    border: 1px solid rgba(21, 115, 71, 0.08);
+    max-height: min(65vh, 520px);
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-wrap .lista,
+  .table-wrap .table-responsive {
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    border: none;
+  }
+
+  .pos-page .pos-cart-wrap .lista {
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+
+  .lista.table-wrap {
+    padding: 0;
+    max-height: min(65vh, 520px);
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+
+  .table-bodega {
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .table-bodega thead th {
+    background: linear-gradient(180deg, #f8fbf9 0%, #eef5f1 100%);
+    color: #2b4638;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-transform: capitalize;
+    border-bottom: 1px solid #dce8e0;
+    padding: 0.85rem 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .table-bodega tbody td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #eef2ef;
+    vertical-align: middle;
+    font-size: 0.95rem;
+  }
+
+  .table-bodega tbody tr {
+    transition: background-color 0.15s ease;
+  }
+
+  .table-bodega tbody tr:hover {
+    background-color: #f6fbf8;
+  }
+
+  .table-bodega tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-scroll-y {
+    overflow-y: auto !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .informacion .table-wrap,
+  .informacion .lista,
+  .informacion #pagos,
+  .informacion #deudas {
+    max-height: min(55vh, 460px);
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+
+  .table-filter {
+    max-width: 320px;
+    border-radius: 999px;
+    border-color: #cfe0d6;
+  }
+
+  .catalogo-resultados {
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 1050;
+    position: relative;
+  }
+
+  .solicitudes-card {
+    border: 1px solid #f0dca8;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(255, 193, 7, 0.12);
+  }
+
+  .solicitudes-card-header {
+    background: linear-gradient(90deg, #fff8e6 0%, #fffdf7 100%);
+    border-bottom: 1px solid #f0e2bc;
+  }
+
+  .auth-card .btn-outline-warning {
+    font-weight: 600;
   }
   
   
@@ -329,6 +650,77 @@
   p.error {
     max-width: 160px;
   }
+
+  .auth-wrapper {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    border: none;
+    border-radius: 1rem;
+  }
+
+  .auth-card .form-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  .auth-card .form-control {
+    font-size: 1rem;
+  }
+
+  .auth-card .acciones a {
+    font-size: 0.95rem;
+    color: #198754;
+    padding: 0;
+  }
+
+  .auth-card .acciones a:hover {
+    color: #146c43;
+    text-decoration: underline;
+  }
+
+  .nombre-pagina,
+  .descripcion-pagina {
+    display: none;
+  }
+
+  .table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .modal-content {
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  }
+
+  #alertas {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2000;
+    max-width: 360px;
+  }
+
+  #alertas .alert {
+    margin-bottom: 0.5rem;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+  }
+
+  .form-control.is-invalid,
+  .form-select.is-invalid {
+    border-color: #dc3545;
+  }
   
   
   .informacion {
@@ -337,5 +729,613 @@
   
   #pagos, #deudas {
     max-height: max-content;
-    margin-right: 2rem;
+    margin-right: 0;
+  }
+
+  /* --- Cajero UX --- */
+  .cajero-page,
+  .cajero-page-inner {
+    animation: cajeroFadeIn 0.35s ease;
+  }
+
+  .app-main > .cajero-page,
+  .app-main > main {
+    margin-bottom: 1rem;
+  }
+
+  .cajero-panel {
+    border-radius: 1rem;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .cajero-panel .card-footer {
+    background: #f8fbf9;
+    border-top: 1px solid #e3ece7;
+  }
+
+  .page-layout-with-filter {
+    align-items: flex-start !important;
+  }
+
+  .page-table-panel {
+    overflow: hidden;
+  }
+
+  .page-table-panel .table-wrap {
+    min-height: 260px;
+    background: #fff;
+  }
+
+  .page-filter-aside {
+    align-self: flex-start;
+    position: sticky;
+    top: 5.5rem;
+    z-index: 2;
+  }
+
+  .admin-table-with-filter .admin-table-col,
+  .admin-table-with-filter > .col-lg-9 {
+    min-width: 0;
+  }
+
+  .admin-table-with-filter .page-filter-aside,
+  .admin-table-with-filter > .page-filter-aside {
+    margin-left: auto;
+  }
+
+  @media (max-width: 991.98px) {
+    .admin-table-with-filter .page-filter-aside {
+      position: static;
+      top: auto;
+    }
+  }
+
+  .page-filter-card {
+    background: linear-gradient(180deg, #f8fbf9 0%, #fff 100%);
+    border: 1px solid #dce8e0 !important;
+  }
+
+  .page-filter-card .card-header {
+    font-size: 0.95rem;
+  }
+
+  .cajero-page .page-filter-aside,
+  .cajero-page aside.page-filter-aside {
+    width: 100%;
+    margin: 0;
+    flex: 0 0 auto;
+  }
+
+  .cajero-page .botones {
+    width: 100%;
+    margin: 0;
+    margin-left: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+
+  .cajero-page .botones nav {
+    height: auto;
+  }
+
+  @keyframes cajeroFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cajero-page-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .cajero-page-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #1f3d2e;
+    margin-bottom: 0.25rem;
+  }
+
+  .cajero-page-subtitle {
+    color: #5c7268;
+    margin-bottom: 0;
+  }
+
+  .cajero-back-btn {
+    border-radius: 999px;
+  }
+
+  .cajero-panel-header,
+  .pos-client-header {
+    background: linear-gradient(90deg, #f8fbf9 0%, #f1f7f3 100%);
+    border-bottom: 1px solid #dce8e0;
+    font-weight: 600;
+    color: #2b4638;
+  }
+
+  .cajero-form-card,
+  .cajero-client-summary {
+    border-radius: 1rem;
+  }
+
+  .cajero-table-scroll {
+    max-height: min(62vh, 520px);
+    overflow-y: auto;
+    overflow-x: auto;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .deuda-cell {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .deuda-alta {
+    color: #c3062c;
+  }
+
+  .pos-layout {
+    --pos-sidebar-width: 240px;
+  }
+
+  .pos-workspace-col {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  @media (min-width: 1200px) {
+    .pos-workspace-col {
+      width: calc(100% - var(--pos-sidebar-width) - 1rem);
+      max-width: none;
+    }
+
+    .pos-sidebar-col {
+      flex: 0 0 var(--pos-sidebar-width);
+      max-width: var(--pos-sidebar-width);
+    }
+  }
+
+  .pos-summary-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 1200px) {
+    .pos-summary-stack {
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  .pos-tab-row {
+    align-items: stretch;
+  }
+
+  @media (min-width: 992px) {
+    .pos-tab-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 1rem;
+    }
+
+    .pos-tab-row > .pos-table-col,
+    .pos-tab-row > .pos-controls-col {
+      width: 100%;
+      max-width: none;
+      flex: none;
+    }
+  }
+
+  .pos-table-col {
+    min-width: 0;
+  }
+
+  .pos-table-col .pos-cart-wrap {
+    min-height: min(70vh, 620px);
+    max-height: min(72vh, 640px);
+    height: 100%;
+  }
+
+  .pos-table-col .lista {
+    max-height: none;
+    min-height: min(68vh, 600px);
+    height: 100%;
+  }
+
+  .pos-controls-col {
+    max-width: 220px;
+  }
+
+  .pos-side-panel {
+    background: #f8fbf9;
+    border: 1px solid #e3ece7;
+    border-radius: 0.85rem;
+    padding: 0.75rem;
+    height: 100%;
+  }
+
+  .pos-action-stack .btn {
+    font-size: 0.9rem;
+    padding: 0.45rem 0.5rem;
+  }
+
+  @media (max-width: 991.98px) {
+    .pos-controls-col {
+      max-width: none;
+    }
+
+    .pos-table-col .pos-cart-wrap,
+    .pos-table-col .lista {
+      min-height: min(55vh, 480px);
+      max-height: min(58vh, 520px);
+    }
+  }
+
+  .pos-shell {
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .pos-tabs-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    background: #f8fbf9;
+    border-bottom: 1px solid #dce8e0;
+    padding: 0.65rem 0.75rem 0.25rem;
+  }
+
+  .pos-tabs {
+    background: #f8fbf9;
+    border-bottom: 1px solid #dce8e0;
+    padding: 0.65rem 0.75rem 0;
+    gap: 0.35rem;
+  } 
+  ul.pos-tabs{
+    overflow: auto;
+    overflow-y: hidden;
+    max-height: 4.25rem;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scroll-behavior: smooth;
+  }
+
+
+  .pos-page #myTab .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .pos-tab-link {
+    border: none;
+    border-radius: 0.65rem 0.65rem 0 0 !important;
+    color: #4a6356 !important;
+    font-weight: 600;
+    padding: 0.55rem 1rem !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .pos-tab-link.active {
+    background: #fff !important;
+    color: #157347 !important;
+    box-shadow: 0 -2px 8px rgba(21, 115, 71, 0.08);
+  }
+
+  .pos-add-tab {
+    border-radius: 999px;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    line-height: 1;
+    margin-bottom: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .pos-tab-group .btn-outline-danger {
+    border-radius: 999px;
+    margin-left: 0.25rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .pos-tab-content {
+    background: #fff;
+  }
+
+  .pos-tab-body {
+    padding: 1rem;
+  }
+
+  .pos-cart-wrap {
+    min-height: 280px;
+    max-height: min(58vh, 480px);
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+
+  .pos-page .pos-table-col .pos-cart-wrap {
+    max-height: min(72vh, 640px);
+  }
+
+  .pos-action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .pos-search-panel .busqueda {
+    width: 100%;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .pos-search-panel .opciones {
+    width: 100%;
+    max-height: 220px;
+    border-radius: 0.65rem;
+    border: 1px solid #dce8e0;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  .pos-summary .pos-stat-card {
+    background: #fff;
+    border-radius: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #e3ece7;
+    box-shadow: 0 6px 18px rgba(21, 115, 71, 0.06);
+    height: 100%;
+  }
+
+  .pos-stat-card.compact {
+    min-width: 220px;
+  }
+
+  .pos-stat-label {
+    display: block;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7f74;
+    margin-bottom: 0.35rem;
+  }
+
+  .pos-page .total,
+  .pos-page .total_tarj,
+  .cajero-page .total {
+    font-size: 2rem;
+    line-height: 1.1;
+    font-weight: 700;
+    color: #157347;
+    left: auto;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .pos-stat-cash {
+    border-left: 4px solid #157347;
+  }
+
+  .pos-stat-card-pay {
+    border-left: 4px solid #0d6efd;
+  }
+
+  .pos-stat-deuda {
+    border-left: 4px solid #dc3545;
+  }
+
+  .pos-stat-card-pay .total_tarj {
+    color: #0d6efd;
+  }
+
+  .pos-client-card .card-title {
+    color: #1f3d2e !important;
+    font-size: 1.15rem;
+  }
+
+  .cajero-modal {
+    z-index: 1500;
+  }
+
+  .cajero-modal .modal-content-sm {
+    width: min(480px, 92vw);
+  }
+
+  .modal-content-wide {
+    width: min(720px, 94vw) !important;
+  }
+
+  .cajero-modal-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1f3d2e;
+    margin-bottom: 1rem;
+  }
+
+  .cajero-modal-summary {
+    background: #f8fbf9;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #e3ece7;
+  }
+
+  .cajero-modal .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .cajero-modal #guardar {
+    border: none;
+    background: #157347;
+    color: #fff;
+    border-radius: 0.5rem;
+    padding: 0.45rem 1rem;
+  }
+
+  .cajero-modal #cancelar {
+    border-radius: 0.5rem;
+  }
+
+  .factura {
+    width: min(100%, 28rem);
+    margin: 0 auto;
+    padding: 0.75rem 0.5rem 1.25rem;
+    color: #111;
+    font-size: clamp(0.85rem, 2.6vw, 1rem);
+    line-height: 1.35;
+  }
+
+  .factura-head {
+    text-align: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .factura-head h1 {
+    font-size: 1.15em;
+    margin: 0.15rem 0 0.35rem;
+  }
+
+  .factura-head p,
+  .factura-empresa {
+    margin: 0;
+  }
+
+  .factura-empresa {
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .factura-encf,
+  .factura-totales {
+    margin: 0.75rem 0;
+  }
+
+  .factura-encf h2 {
+    font-size: 0.95em;
+    margin: 0 0 0.35rem;
+  }
+
+  .factura .linea {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.15rem 0;
+  }
+
+  .factura .linea span {
+    min-width: 0;
+  }
+
+  .factura .linea strong {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .factura-nota {
+    margin: 0.35rem 0 0;
+    font-size: 0.85em;
+  }
+
+  .factura-lineas {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .factura-lineas th,
+  .factura-lineas td {
+    padding: 0.2rem 0.15rem;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .factura-lineas .col-cant {
+    width: 18%;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .factura-lineas .col-total {
+    width: 30%;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .factura-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  @page {
+    size: auto;
+    margin: 3mm;
+  }
+
+  @media print {
+    html,
+    body {
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+
+    .no-print,
+    .app-header,
+    nav.navbar,
+    footer,
+    .pos-tabs,
+    #modalReciboVenta,
+    #modalCuadre,
+    #myModal {
+      display: none !important;
+    }
+
+    .app-main {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .cajero-page {
+      padding: 0;
+    }
+
+    .factura {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 10pt;
+      line-height: 1.25;
+      color: #000;
+    }
+
+    .factura-head h1 {
+      font-size: 12pt;
+    }
+
+    .factura-lineas th,
+    .factura-lineas td,
+    .factura .linea {
+      border-bottom: 0.2mm solid #000;
+    }
+
+    .factura-lineas tr,
+    .factura .linea,
+    .factura-encf,
+    .factura-head {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
   }

@@ -17,7 +17,7 @@
     const ident = document.querySelector('.ident');
     const deuda = document.querySelector('.deuda');
     nombre.textContent = historial_cliente.nombre;
-    ident.textContent = historial_cliente.cedula.substring(1,historial_cliente.cedula.length-1);
+    ident.textContent = historial_cliente.cedula;
     deuda.textContent = formato_precio(historial_cliente.deuda)
  }
 
@@ -42,25 +42,78 @@
 
  function  mostrar_deudas(){
     const tabla = document.querySelector('.deudas');
-    for (let i = 0; i < historial_cliente.deudas.length; i++) {
-        const deuda = historial_cliente.deudas[i];
+    for (let i = 0; i < historial_cliente.deudas.length; i++) {  
+      const deuda = historial_cliente.deudas[i];
+      console.table(deuda);
         const tr = document.createElement('tr');
-        const producto = document.createElement('td');
-        producto.textContent = deuda.descripcion;
-        const cantidad = document.createElement('td');
-        cantidad.textContent = deuda.cantidad;
-        const precio_producto = document.createElement('td');
-        precio_producto.textContent = deuda.total;
-        const total_precio = document.createElement('td');
-        total_precio.textContent = (parseFloat(deuda.total)/parseFloat(deuda.cantidad)).toFixed(2);
+        const venta = document.createElement('td');
+        venta.textContent = deuda.venta;
+        const total = document.createElement('td');
+        total.textContent = deuda.total;
         const fecha = document.createElement('td');
         fecha.textContent = deuda.fecha??'-';
+        const tdAccion = document.createElement('td');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-info';
+        btn.textContent = 'Ver mas';
+        btn.addEventListener('click', () => verDetalleDeuda(deuda));
+        tdAccion.appendChild(btn);
         
-        tr.appendChild(producto);
-        tr.appendChild(cantidad);
-        tr.appendChild(precio_producto);
-        tr.appendChild(total_precio);
-        tr.appendChild(fecha)
+        tr.appendChild(venta);
+        tr.appendChild(total);
+        tr.appendChild(fecha);
+        tr.appendChild(tdAccion);
         tabla.appendChild(tr);
     }
  }
+ async function verDetalleDeuda(deuda) {
+    Swal.showLoading();
+    let lineas = await cargar(`venta_producto/${deuda.venta}`, 'detalle deuda');
+    if (!Array.isArray(lineas)) {
+        lineas = [];
+    }
+    Swal.fire({
+        title: `Compra #${deuda.venta}`,
+        html: `<p class="text-muted small mb-2">Fact.: ${deuda.venta} <br> Fecha: ${deuda.fecha}</p>${tablaDetalleDeudaHtml(lineas)}`,
+        width: '52rem',
+        confirmButtonText: 'Cerrar',
+    });
+}
+function escapeHtmlDeuda(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+function tablaDetalleDeudaHtml(lineas) {
+    if (!Array.isArray(lineas) || lineas.length === 0) {
+        return '<p class="text-muted mb-0">Sin productos en esta compra.</p>';
+    }
+
+    let rows = '';
+    lineas.forEach((linea) => {
+        const cantidad = parseFloat(linea.cantidad ?? 0);
+        const precio = parseFloat(linea.total ?? 0);
+        const precioUnidad = cantidad > 0 ? precio / cantidad : precio;
+        rows += `<tr>
+            <td>${escapeHtmlDeuda(linea.descripcion ?? linea.codigo ?? '-')}</td>
+            <td class="text-end">${cantidad}</td>
+            <td class="text-end">${precio.toFixed(2)}</td>
+            <td class="text-end">${precioUnidad.toFixed(2)}</td>
+        </tr>`;
+    });
+
+    return `<div class="table-responsive compras-detalle-swalt">
+        <table class="table table-sm table-bodega table-hover align-middle mb-0">
+            <thead><tr>
+                <th>Producto</th>
+                <th class="text-end">Cant.</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">P. unit.</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+        </table>
+    </div>`;
+}
